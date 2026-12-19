@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 · 2026-12-19
+
+Download `rebound-reactor-v0.4.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0) and serve it locally as the [v0.4.0 README](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/README.md#play-the-release-build) describes. There is no hosted version.
 
 - [M6](https://github.com/Kodade/rebound-reactor/issues/16) adds Barge, Dart and Forge for clearing stages 1, 5 and 10. Choose before the first serve. Unlocks and selection save locally.
 - Unlockable paddles can catch a single-use Net and six-second Pierce. Stock keeps its original drops and ten-stage route.

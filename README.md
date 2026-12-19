@@ -6,9 +6,7 @@ Break through ten industrial chambers, dodge boss lasers and build a better padd
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-**On main** · [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16) is unreleased. [Run locally](#run-locally) to unlock paddles and try two new drops.
-
-**Latest release** is [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0), with [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13). [Play the release build](#play-the-release-build). The ten chambers have new industrial backdrops, animated reactors and distinct impact effects. The rules and controls are unchanged from [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0), which introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
+**Latest release** is [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0), with [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16). [Play the release build](#play-the-release-build). Clear stages to unlock three new paddles, then catch two new drops with them. Stock plays as it did in [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0), which added [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13). [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
 
 The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
 
@@ -31,7 +29,7 @@ On stages 5 and 10, the boss marks a firing lane at your position. Move the whol
 
 Opening **How to play** or leaving the window pauses active play. Resume explicitly. **Mute sound** and **Reduce effects** work independently. Reduced effects follows the system motion preference at startup.
 
-### Choose a paddle on main
+### Choose a paddle
 
 Before the first launch, open **Choose paddle** or press **P**. Click or tap an unlocked paddle, or use Tab and Enter. Check the selected name before serving. New unlocks become available next run. Losing a life or clearing a stage keeps your paddle.
 
@@ -69,15 +67,15 @@ After each of the first nine cores, choose one of three offers and launch again.
 | Reserve | Gain one life immediately. |
 | Coolant | Slow the balls for the rest of the run. |
 
-Retry starts a fresh run without upgrades. On main, you keep your unlocks and selected paddle. Reloading also resets settings.
+Retry starts a fresh run without upgrades. You keep your unlocks and selected paddle. Reloading also resets settings.
 
 ## Play the release build
 
-Download `rebound-reactor-v0.3.0-web.zip` from the [v0.3.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). With Python 3 installed, run these commands from your download folder.
+Download `rebound-reactor-v0.4.0-web.zip` from the [v0.4.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). With Python 3 installed, run these commands from your download folder.
 
 ```sh
-unzip rebound-reactor-v0.3.0-web.zip
-cd rebound-reactor-v0.3.0
+unzip rebound-reactor-v0.4.0-web.zip
+cd rebound-reactor-v0.4.0
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -98,7 +96,7 @@ Open the URL printed by Vite. Run `scripts/accept.sh` in another terminal for ty
 
 Run `npm run build` and then `npm run preview`. Open the printed localhost URL, wait for the service worker to activate, then disconnect and reload the same URL normally. The development server skips worker registration. Clearing site data removes the cache and records.
 
-**Best** updates during play. The browser saves it per origin under `rebound-reactor.best` in local storage. The game preserves unfamiliar records and can use a spare `.v1` slot. If neither slot is writable, improvements last for this page session. On main, the highest stage cleared and selected paddle use a separate record, `rebound-reactor.equipment`, with the same fallback rules. Reloading offline keeps saved equipment on the same origin. Runs stay on the device. No account, telemetry or game server is required.
+**Best** updates during play. The browser saves it per origin under `rebound-reactor.best` in local storage. The game preserves unfamiliar records and can use a spare `.v1` slot. If neither slot is writable, improvements last for this page session. The highest stage cleared and selected paddle use a separate record, `rebound-reactor.equipment`, with the same fallback rules. Reloading offline keeps saved equipment on the same origin. Runs stay on the device. No account, telemetry or game server is required.
 
 ## Contributing and license
 

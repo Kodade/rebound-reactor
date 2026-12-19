@@ -1,6 +1,6 @@
 # Rebound Reactor playtest
 
-Check [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16) on main against the public [v0.3.0 build](../README.md#play-the-release-build). See the earlier [M5 guide](https://github.com/Kodade/rebound-reactor/blob/v0.3.0/docs/PLAYTEST.md) and [v0.1.0 playtest](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) for historical routes and results.
+Check [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16) in the public [v0.4.0 build](../README.md#play-the-release-build). Stock must match the [v0.3.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). See the earlier [M5 guide](https://github.com/Kodade/rebound-reactor/blob/v0.3.0/docs/PLAYTEST.md) and [v0.1.0 playtest](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) for historical routes and results.
 
 ## Automated checks
 

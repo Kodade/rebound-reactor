@@ -3,7 +3,7 @@
 Open Kodade/rebound-reactor as its own project in T3 Code. Select Astra 6.3 in a fresh thread and paste the prompt below.
 
 ```text
-Review M6 equipment in this checkout against GitHub issue #16, AGENTS.md, README.md, DESIGN.md and docs/PLAN.md. Main includes progression. The public v0.3.0 build is the Stock reference.
+Review M6 equipment in this checkout against GitHub issue #16, AGENTS.md, README.md, DESIGN.md and docs/PLAN.md. The public v0.4.0 build includes progression. v0.3.0 is the Stock reference.
 
 Verify the branch and run npm ci and scripts/accept.sh with Node 24. Follow docs/PLAYTEST.md at 360 × 800 and 1280 × 720. Replay Stock through both bosses and nine drafts. Check unlocks, pre-serve selection, both new drops, explicit resume, reduced effects, offline persistence and unavailable storage.
 
