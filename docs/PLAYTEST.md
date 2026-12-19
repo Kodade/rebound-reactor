@@ -1,6 +1,6 @@
 # Rebound Reactor playtest
 
-Use this guide for [M5 on main](https://github.com/Kodade/rebound-reactor/issues/13). Compare against the [v0.2.0 release](../README.md#play-the-release-build). The [v0.1.0 playtest](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) preserves the circular game's routes and results.
+Use this guide for [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13), released in [v0.3.0](../README.md#play-the-release-build). Compare against the [v0.2.0 release](https://github.com/Kodade/rebound-reactor/blob/v0.2.0/README.md#play-the-release-build). The [v0.1.0 playtest](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) preserves the circular game's routes and results.
 
 ## Automated checks
 

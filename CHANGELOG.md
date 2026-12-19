@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 · 2026-12-19
+
+Download `rebound-reactor-v0.3.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0) and serve it locally as the [v0.3.0 README](https://github.com/Kodade/rebound-reactor/blob/v0.3.0/README.md#play-the-release-build) describes. There is no hosted version.
 
 - [M5](https://github.com/Kodade/rebound-reactor/issues/13) gives each chamber its own industrial backdrop. Reactor lights track quota and damage, boss sensors signal laser charge, and catches and breaking materials have distinct effects. Gameplay stays the same as v0.2.0.
 
