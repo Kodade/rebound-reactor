@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 · 2026-12-19
+
+Download `rebound-reactor-v0.2.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) and serve it locally as the [v0.2.0 README](https://github.com/Kodade/rebound-reactor/blob/v0.2.0/README.md#play-the-release-build) describes. There is no hosted version.
 
 - [M4](https://github.com/Kodade/rebound-reactor/issues/10) replaces the circular game with ten rectangular demolition chambers. Break through machinery, expose cores and dodge boss lasers.
 - Catch falling power-ups, chain explosive hits and choose a run upgrade after each of the first nine stages. Losing the last active ball costs one life.
