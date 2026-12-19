@@ -1,6 +1,6 @@
 # Rebound Reactor
 
-Demolish ten reactor chambers with a horizontal paddle, falling power-ups and run upgrades. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M4 issue #10](https://github.com/Kodade/rebound-reactor/issues/10) and current source.
+Demolish ten reactor chambers with a horizontal paddle, falling power-ups and run upgrades. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M5 issue #13](https://github.com/Kodade/rebound-reactor/issues/13) and current source.
 
 ## Local workflow
 
@@ -19,7 +19,7 @@ scripts/accept.sh
 
 Follow [DESIGN.md](DESIGN.md) for the approved art direction, existing assets, HUD and responsive layout.
 
-`index.html` hosts the cabinet. `src/main.ts` handles input, instruments and the frame loop. `src/render.ts` draws the field using `src/art/`. Keep rules in `src/game/` with no DOM dependency. Use `tests/` for repeatable input traces.
+`index.html` hosts the cabinet. `src/main.ts` handles input, instruments and the frame loop. `src/render.ts` draws the field using `src/art/`. Use cue metadata for visual feedback. Keep rules in `src/game/` with no DOM dependency. Use `tests/` for repeatable input traces.
 
 Simulate at 120 Hz in an 800 × 640 field with the origin at the upper left and y increasing downward. Use center coordinates and swept collisions. Resolve the earliest contact once and continue through the remaining time in the tick.
 

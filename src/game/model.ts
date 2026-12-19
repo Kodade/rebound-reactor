@@ -20,6 +20,7 @@ export type Laser = { x: number, w: number, warning: number, active: number } //
 export type Cue = Point & {
   kind: 'return' | 'target' | 'miss' | 'pickup' | 'blast' | 'expose' | 'core' | 'warning' | 'laser'
   combo: number, pickup?: PickupKind
+  material?: Brick['kind'], destroyed?: boolean, hardware?: boolean
 }
 export const upgrades = {
   rail: { label: 'Long rail', description: 'Add 24 px to paddle width.' },

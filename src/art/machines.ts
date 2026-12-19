@@ -1,5 +1,5 @@
-import type { Brick, Game, Rect } from '../game/model.ts'
-import { bevel, bolt, cyan, dark, disc, glow, heat, line, rect, shade, stripes, turn, type Context } from './metal.ts'
+import type { Brick, Rect } from '../game/model.ts'
+import { bevel, bolt, cyan, dark, glow, heat, line, rect, shade, stripes, type Context } from './metal.ts'
 
 const glassColors = ['#37bcff', '#49dac4', '#55df9b', '#ae90ff', '#729aff',
   '#45cbef', '#33d3e6', '#f289cf', '#ffa553', '#a68aff']
@@ -57,79 +57,7 @@ export function casting(b: Brick, stage: number) {
   return sprite
 }
 
-export function reactor(c: Context, game: Game, time: number) {
-  const { x, y, w, h, hp, maxHp, exposed } = game.core
-  const half = w / 2, top = -h / 2, boss = game.boss
-  const accent = boss ? '#ff3e49' : heat
-  c.save()
-  c.translate(x, y)
-  for (const side of [-1, 1]) {
-    c.save()
-    c.scale(side, 1)
-    for (let i = 0; i < 3; i++) {
-      const cable = [half - 15, -8 + i * 11, half + 25 + i * 13, -8 + i * 11, half + 68 + i * 13, -51 + i * 11, half + 68 + i * 13, -100]
-      line(c, dark, 12, ...cable)
-      line(c, '#293d4b', 8, ...cable)
-      line(c, accent + '77', 2, ...cable)
-    }
-    c.restore()
-  }
-  bevel(c, '#00050be0', -half - 2, top, w + 4, h + 6, 16)
-  bevel(c, shade(c, top, -top, ['#bdcbd4', '#405b70', '#182732', '#70899c', '#18222d']), -half, top, w, h, 14)
-  bevel(c, dark, -half + 5, top + 5, w - 10, h - 10, 11)
-  for (const side of [-1, 1]) {
-    c.save()
-    c.scale(side, 1)
-    const span = half - 47
-    bevel(c, shade(c, -32, 34, ['#637988', '#243544', '#101a25']), 39, -33, span, 66, 5)
-    if (!boss) {
-      stripes(c, 41, 17, span - 4, 9, '#df9537')
-      for (let i = 0; i < 5; i++) {
-        rect(c, dark, 42, -20 + i * 7, span - 6, 6)
-        rect(c, i < 5 * hp / maxHp ? accent : '#50232c', 44, -19 + i * 7, span - 10, 3)
-      }
-    }
-    bolt(c, half - 17, -27, 3)
-    if (boss) {
-      // Articulated sensor pods with one indicator per remaining core hit.
-      disc(c, '#020811', 62, -3, 19)
-      disc(c, shade(c, -20, 14, ['#cf9384', '#50313c', '#983028']), 62, -3, 16)
-      disc(c, dark, 62, -3, 13)
-      disc(c, accent, 62, -3, 9)
-      disc(c, '#ffcd6b', 62, -3, 5)
-      glow(c, '#ff3427aa', 62, -3, 25)
-      for (let i = 0; i < maxHp; i++) rect(c, i < hp ? '#ffad53' : '#361c27', 43 + i * 44 / maxHp, 17, 44 / maxHp - 1.5, 8)
-      line(c, '#070d15', 14, 21, -38, 46, -24, half - 3, -36)
-      line(c, accent, 5, 21, -38, 46, -24, half - 3, -36)
-      for (let i = 0; i < 3; i++) bevel(c, '#a4b4b9', 46 + i * 11, 29, 8, 13, 3)
-    }
-    c.restore()
-  }
-  disc(c, '#0c141e', 0, 0, 43)
-  disc(c, shade(c, -40, 40, ['#f5d496', '#89644e', '#27394b', '#abb8bb']), 0, 0, 40)
-  disc(c, dark, 0, 0, 35)
-  c.save()
-  c.rotate(exposed ? time * 1.8 : time * .25)
-  for (let i = 0; i < 12; i++) {
-    c.rotate(turn / 12)
-    rect(c, exposed ? '#ffdc62' : '#875336', -5, -34, 10, 4)
-    if (!exposed) line(c, '#566774', 6, -8, -28, 11, -13)
-  }
-  c.restore()
-  glow(c, exposed ? '#ff5600ef' : '#ff630053', 0, 0, exposed ? 83 : 33)
-  const r = exposed ? 25 + 2 * Math.sin(time * 8) : 16
-  disc(c, '#ff6111', 0, 0, r)
-  disc(c, '#ffc940', 0, 0, r * .8)
-  if (exposed) {
-    disc(c, '#fff4a1', 0, 0, r * .54)
-    glow(c, '#ffd153b0', 0, 0, 43)
-  } else {
-    line(c, dark, 3, -5, 0, -5, -7, 0, -10, 5, -7, 5, 0)
-    bevel(c, dark, -8, -2, 16, 11, 2)
-    rect(c, heat, -1, 1, 2, 5)
-  }
-  c.restore()
-}
+export { reactor } from './reactor.ts'
 
 export function rail(c: Context, paddle: Rect, wide: boolean) {
   const { x, y, w, h } = paddle
