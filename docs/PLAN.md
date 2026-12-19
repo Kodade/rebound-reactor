@@ -2,6 +2,14 @@
 
 [M7 · Replayability](https://github.com/Kodade/rebound-reactor/issues/19) is in the public [v0.5.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0). [M6 · Progression and unlockable paddles](https://github.com/Kodade/rebound-reactor/issues/16) shipped in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). [M5 · Visual polish](https://github.com/Kodade/rebound-reactor/issues/13) shipped in [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). The earlier [v0.2.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
 
+## [M8 · Distinct Warden and Overlord boss phases](https://github.com/Kodade/rebound-reactor/issues/22)
+
+Unreleased on main. Use [v0.5.0](https://github.com/Kodade/rebound-reactor/tree/v0.5.0) as the gameplay reference and follow the [boss checks](PLAYTEST.md#m8-boss-checks).
+
+- Switch from Lock to Echo and Fork to Grid on core exposure. Finish pending attacks as marked. Give each new target its own warning and test simultaneous lanes once at ignition.
+- Keep a reachable gap for the widest paddle at either wall. Show phase, attack, lanes and time remaining with sound muted and effects reduced.
+- Verify both fights in Campaign and successive Endless cycles, all difficulties and nine Campaign drafts. Preserve ordinary chambers, controls, equipment, scoring, records and offline play.
+
 ## [M7 · Replayability](https://github.com/Kodade/rebound-reactor/issues/19)
 
 Released in [v0.5.0](../README.md#play-the-release-build). Normal Campaign matches [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). See the [playtest checklist](PLAYTEST.md#m7-manual-checks).
@@ -40,4 +48,4 @@ Released in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4
 
 Keep the 120 Hz simulation independent of the Canvas renderer. Use swept contacts in the 800 × 640 field and test moving surfaces, simultaneous hits and misses. Follow the [project instructions](../AGENTS.md) and [design guide](../DESIGN.md). Bundle runtime assets locally and maintain [credits](../CREDITS.md) and [MIT licensing](../LICENSE).
 
-Run [acceptance](../scripts/accept.sh) locally and in CI. Use the [playtest guide](PLAYTEST.md) to compare the production build with the simulation and record manual observations separately. Review the full diff against issue #19. Leave deployment and release out of M7.
+Run [acceptance](../scripts/accept.sh) locally and in CI. Use the [playtest guide](PLAYTEST.md) to compare the production build with the simulation and record manual observations separately. Review the full diff against [issue #22](https://github.com/Kodade/rebound-reactor/issues/22). Leave hosting and releases out of M8.

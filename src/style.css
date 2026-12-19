@@ -117,15 +117,18 @@ header small, #controls small { margin-top: .55em; letter-spacing: .17em }
 i { background: var(--heat); flex: 1; height: 1.15em }
 .empty { background: none; border: 1px solid var(--edge) }
 #lives, #stage, #quota { color: var(--heat) }
-#combo, #powers b, [role=status] { color: var(--light) }
+#combo, #powers b, #signal { color: var(--light) }
 #powers b { font-size: 1.1em }
 .chamber strong, h2, .primary { text-transform: uppercase; font-weight: 900; line-height: 1.08 }
 .chamber strong { display: block; margin-top: .4em; font-size: 1.45em; overflow-wrap: anywhere }
 #quota { display: block; font-size: 1.65em; margin: .32em 0 }
 .gauge { height: .74em; background: #25404c; mask: repeating-linear-gradient(90deg, black 0 8%, transparent 8% 10%) }
 .gauge div { height: 100%; background: var(--heat) }
-[role=status] { margin-top: .62em; font-weight: 750 }
-.fault { color: #ff847b }
+#signal { margin-top: .62em; font-weight: 750 }
+#boss-phase { color: var(--heat); margin-top: .25em; letter-spacing: .06em }
+#boss-phase:empty { display: none }
+#impact:not(:empty) { border-left: 1px solid var(--edge); padding-left: .3em; font-variant-numeric: tabular-nums; color: #fff1dc }
+#signal.fault { color: #ff847b }
 .kit { min-height: 8.5em }
 #loadout { margin-top: .5em; font-size: .95em; line-height: 1.5 }
 .primary {
@@ -224,7 +227,7 @@ nav { display: flex; gap: 1em }
   .objective, #field, #powers, .kit, #controls, #options { grid-column: 1/-1 }
   .objective { grid-row: 3; display: flex; align-items: center; gap: .6em }
   .gauge { flex: 1 }
-  #quota, [role=status], #powers div, #loadout { margin: 0 }
+  #quota, #signal, #powers div, #loadout { margin: 0 }
   #quota { font-size: 1.2em }
   #field { grid-row: 4 }
   #track { display: block; text-align: center; padding: 1.1em 0; background: repeating-linear-gradient(-55deg,#152934 0 6px,#10232f 6px 12px) }
@@ -250,7 +253,7 @@ nav { display: flex; gap: 1em }
     .chamber small { display: block }
     #stage { display: block }
     #quota { font-size: 1.25em; margin: .15em 0; white-space: nowrap }
-    [role=status] { margin-top: .25em }
+    #signal { margin-top: .25em }
     .objective { padding: .2em }
     .chamber strong { margin-top: .1em }
     #overlay { font-size: 13px; line-height: 1.2 }

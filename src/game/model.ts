@@ -12,10 +12,23 @@ export type Brick = Rect & {
   hp: number, maxHp: number, drop?: PickupKind
 }
 export type Core = Rect & { hp: number, maxHp: number, exposed: boolean }
-export type Laser = { x: number, w: number, warning: number, active: number } // full height
+export type Laser = {
+  x: number, w: number, warning: number, active: number
+  pattern?: 'lock' | 'echo' | 'fork' | 'grid'
+  lanes?: number[] // simultaneous centers, including x
+  duration?: number
+  followup?: boolean // second pulse of an Echo pair
+}
+
+export function laserTouchesHub(laser: Pick<Laser, 'x' | 'w' | 'lanes'>, hubX: number): boolean {
+  // Allow for rounding when decimal centers straddle a contact edge.
+  const reach = laser.w / 2 + 12 + Number.EPSILON * width
+  return (laser.lanes ?? [laser.x]).some(x => Math.abs(hubX - x) <= reach)
+}
+
 export type Cue = Point & {
   kind: 'return' | 'target' | 'miss' | 'pickup' | 'blast' | 'expose' | 'core' | 'warning' | 'laser'
-  combo: number, pickup?: PickupKind
+  combo: number, pickup?: PickupKind, pattern?: Laser['pattern']
   material?: Brick['kind'], destroyed?: boolean, hardware?: boolean
 }
 export const rigs = {
@@ -69,6 +82,7 @@ export interface Game {
   required: number // initial quota
   pickups: Pickup[]
   laser: Laser | null
+  nextAttack: number
   upgrades: Upgrade[] // acquired, repeats stack
   choices: Upgrade[] // three during upgrade phase
 }

@@ -48,7 +48,11 @@ Use cyan arrows for Wide, a violet clock for Slow and three dark dots on gold fo
 
 Show open violet gates as dotted lines, charging from both ends before closing solid. Highlight the rotating tips that deflect balls.
 
-Mark the boss firing lane with red edges, stripes, chevrons and a countdown before ignition. The entire 24 px paddle hub must clear the stripe at ignition. Keep the warning and the white balls visible with effects reduced.
+### Boss warnings
+
+Show the phase and incoming attack outside the ball path. Mark every locked lane with striped edges and chevrons. Show a cross on the hub in danger and a check when clear. Leave the safe gaps open. The entire 24 px hub must clear the stripes at ignition. Keep the hub and white balls visible through the flash.
+
+Extend the Warden’s pistons to reveal a second charge bank on exposure. Show a fresh lock for Echo 2. Spread the Overlord’s paired blades into a trident for Phase II. Drive charge indicators from the current warning so exposure never shifts a target or skips countdown time. Distinguish warnings and ignition by sound. Keep phase, pattern and timing legible with sound muted and effects reduced.
 
 ## Color and type
 
@@ -58,4 +62,4 @@ Use local system fonts. Keep real text behind seven-segment Score and Best displ
 
 ## Visual checks
 
-Follow the [playtest guide](docs/PLAYTEST.md) at 320 × 568, 360 × 800 and 1280 × 720. Check ball visibility over bright machinery, the laser warning, touch clearance, keyboard focus and all three upgrade buttons. Inspect the header at narrow widths, the share card at feed size and the icon at 16 and 32 px.
+Follow the [playtest guide](docs/PLAYTEST.md) at 320 × 568, 320 × 640, 360 × 800 and 1280 × 720. Check ball visibility over bright machinery, the laser warning, touch clearance, keyboard focus and all three upgrade buttons. Inspect the header at narrow widths, the share card at feed size and the icon at 16 and 32 px.

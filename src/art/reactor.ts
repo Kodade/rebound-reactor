@@ -89,12 +89,62 @@ function sensor(c: Context, overlord: boolean, charge: number) {
   }
 }
 
-export function reactor(c: Context, game: Game, rotation: number, pulsePhase: number) {
+// The recessed actuators sit behind the bright, collidable face of each boss.
+function warden(c: Context, exposed: boolean, charge: number, aim: number) {
+  const x = exposed ? 141 : 114
+  const alloy = shade(c, x - 19, x + 19, ['#283744', '#9da9a6', '#506374', '#172633'], true)
+  for (const y of [-20, 19]) {
+    rect(c, dark, 90, y - 9, x - 90, 18)
+    rect(c, '#65747c', 90, y - 5, x - 90, 10)
+    rect(c, '#243444', 90, y, x - 90, 5)
+  }
+  bevel(c, dark, x - 21, -43, 42, 81, 8)
+  bevel(c, alloy, x - 18, -40, 36, 75, 6)
+  stripes(c, x - 17, -35, 34, 10, heat)
+  // The second bank slides out of the sleeve on exposure.
+  if (exposed) {
+    bevel(c, dark, 94, -28, 26, 57)
+    for (let i = 0; i < 5; i++) rect(c, i < charge * 5 ? '#ff4255' : '#985534', 98, 17 - 10 * i, 18, 6)
+  }
+  disc(c, dark, x, -6, 17)
+  disc(c, '#8c6236', x, -6, 13)
+  disc(c, dark, x, -6, 9)
+  c.save()
+  c.translate(x, -6)
+  c.rotate(-Math.atan2(aim - x, 526))
+  c.translate(-x, 6)
+  const length = 24 + charge * 11
+  bevel(c, dark, x - 12, -5, 24, length + 7)
+  rect(c, shade(c, x - 9, x + 9, steel, true), x - 9, -5, 18, length)
+  bevel(c, '#38202a', x - 14, length - 9, 28, 13)
+  rect(c, charge ? '#ff3b45' : '#ac642e', x - 11, length - 5, 22, 6)
+  c.restore()
+}
+
+function overlord(c: Context, exposed: boolean, charge: number) {
+  // Swept emitter blades spread into a trident around a hot central bus.
+  for (const sign of exposed ? [-1, 0, 1] : [-1, 1]) {
+    const tip = sign === 0 ? 182 : exposed ? 164 : 146
+    const rise = sign * (exposed ? 37 : 17)
+    const path = [88, sign * 13, 116, sign * 8, tip, rise]
+    line(c, dark, 23, ...path)
+    line(c, '#975361', 17, ...path)
+    line(c, '#3e2039', 12, ...path)
+    line(c, charge ? '#ff3352' : '#d87140', 4, ...path)
+    line(c, dark, 12, tip - 10, rise + 7, tip + 13, rise - 7)
+    line(c, '#df8070', 7, tip - 10, rise + 7, tip + 13, rise - 7)
+    line(c, '#ffce74', 4, tip - 8, rise + 6, tip + 10 * charge, rise - 6 * charge)
+  }
+  disc(c, dark, 105, 0, 13)
+  disc(c, '#843649', 105, 0, 9)
+  bolt(c, 105, 0, 5)
+}
+
+export function reactor(c: Context, game: Game, rotation: number, pulsePhase: number, charge = 0) {
   const { x, y, hp, maxHp, exposed } = game.core
   const destroyed = game.required - game.remaining
   const progress = destroyed / game.required
   const litSegments = exposed ? hp : Math.floor(destroyed * 5 / game.required)
-  const charge = game.laser ? 1 - game.laser.warning / 180 : 0
   const damage = 1 - hp / maxHp
   const pulse = Math.sin(pulsePhase)
   c.save()
@@ -103,8 +153,12 @@ export function reactor(c: Context, game: Game, rotation: number, pulsePhase: nu
   for (const side of [-1, 1]) {
     c.save()
     c.scale(side, 1)
-    if (game.boss) sensor(c, game.stage === 10, charge)
-    else {
+    if (game.boss) {
+      if (game.stage === 5) warden(c, exposed, charge, ((game.laser?.x ?? game.paddle.x) - x) * side)
+      else overlord(c, exposed, charge)
+      line(c, exposed ? '#ffbb43' : '#adc8d2', 3, 4, -41, 85, -41, 92, -34, 92, 34, 85, 41, 4, 41)
+      sensor(c, game.stage === 10, charge)
+    } else {
       for (let i = 0; i < 4; i++) {
         rect(c, exposed || i < litSegments ? heat : '#87422b', 43, 8 - i * 7, 22, 2)
       }

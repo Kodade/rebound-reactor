@@ -1,5 +1,6 @@
 // Optional production playtest. Supply the path to an existing Playwright index.mjs.
 import assert from 'node:assert/strict'
+import { checkAttack, checkpoints, longWarden, tapForkGap } from './boss-browser.mjs'
 import { route } from './route.mjs'
 const { chromium } = await import(process.argv[2])
 const stages = route()
@@ -46,17 +47,40 @@ try {
       if (hasTouch) await page.touchscreen.tap(x, y)
       else await page.mouse.click(x, y)
     }
-    const play = async ({ turns, score: expected, lives, stage }) => {
+    const play = async ({ turns, score: expected, lives, stage }, isEndless = false, extended = false) => {
+      const checks = checkpoints(stage, isEndless, extended)
+      if (checks.length) {
+        assert.equal(await value('boss-phase'), 'Boss · Phase I')
+        for (const id of ['sound', 'effects']) {
+          assert.equal(await page.locator('#' + id).getAttribute('aria-pressed'), 'true')
+        }
+      }
+      if (extended && stage === 5) turns = longWarden(turns)
+      // Stay centered until Fork locks, then dodge left.
+      const touchFork = extended && stage === 10 && hasTouch
+      if (extended && stage === 10) turns = touchFork ? [[0, 485], [0, 55]] : [[0, 485], [-1, 10], [0, 45]]
       await click('action')
+      let elapsed = 0
       for (const [direction, duration] of turns) {
         const key = direction < 0 ? 'ArrowLeft' : 'ArrowRight'
-        if (direction) await page.keyboard.down(key)
-        await advance(duration)
-        if (direction) await page.keyboard.up(key)
+        const end = elapsed + duration
+        // Release before pausing. Resume any remaining hold with a fresh keydown.
+        while (elapsed < end) {
+          const next = Math.min(end, checks[0]?.[0] ?? end)
+          if (direction) await page.keyboard.down(key)
+          await advance(next - elapsed)
+          if (direction) await page.keyboard.up(key)
+          elapsed = next
+          if (touchFork && elapsed === 485) await tapForkGap(page)
+          if (elapsed === checks[0]?.[0]) await checkAttack(page, checks.shift())
+        }
       }
-      assert.equal(await score(), expected, 'stage ' + stage)
+      assert.deepEqual(checks, [])
       assert.equal(await value('lives'), String(lives))
-      assert.equal(await value('score'), await value('best'))
+      if (extended && stage === 10) return
+      assert.equal(await value('impact'), '')
+      assert.equal(await score(), expected, 'stage ' + stage)
+      if (!extended) assert.equal(await value('score'), await value('best'))
     }
     const checkLockedRun = async () => {
       assert.ok(await page.locator('#setup').isHidden())
@@ -212,7 +236,7 @@ try {
     assert.equal(await value('loadout'), 'Stock paddle')
     for (const id of ['net', 'pierce']) assert.ok(await page.locator('#' + id).isHidden())
 
-    const setup = async (difficulty, lives) => {
+    const setup = async (difficulty, lives, bestScore = 0) => {
       await tapOrClick(page.locator('#setup'))
       for (const option of ['endless', difficulty]) {
         await tapOrClick(page.locator(`#run-form label:has(input[value="${option}"])`))
@@ -220,7 +244,7 @@ try {
       await tapOrClick(page.locator('#run-form button'))
       assert.equal(await value('settings'), 'endless · ' + difficulty)
       assert.equal(await value('lives'), String(lives))
-      assert.equal(Number(await value('best')), 0)
+      assert.equal(Number(await value('best')), bestScore)
     }
     await setup('easy', 4)
     await setup('hard', 2)
@@ -242,11 +266,13 @@ try {
     assert.equal(await value('settings'), 'endless · hard')
     assert.equal(Number(await value('best')), hard)
 
+    await click('sound')
+    await click('effects')
     await setup('normal', 3)
     for (const [i, wave] of endless.entries()) {
       assert.equal(await value('stage-label'), 'Wave ' + (i + 1))
       assert.equal(await value('stage'), i < 10 ? 'Cycle 1' : 'Cycle 2')
-      await play(wave)
+      await play(wave, true)
       if (i === 10) {
         assert.ok(await page.locator('#achievement').isVisible())
         assert.match(await value('achievement'), /Second shift/)
@@ -271,7 +297,19 @@ try {
     assert.deepEqual(await row(/hard/i), [0, hard])
     assert.equal(await records.locator('li.earned').filter({ hasText: 'Second shift' }).count(), 1)
     assert.equal(await records.locator('dl div').filter({ hasText: /wave/i }).locator('dd').textContent(), '11')
-    console.log(viewport, 'passed, Endless wave 11', endless.at(-1).score)
+    // Replay alternate catches only after verifying the original scores and records.
+    for (const run of [stages, endless]) {
+      await page.reload()
+      await click('sound')
+      await click('effects')
+      if (run === endless) await setup('normal', 3, endless.at(-1).score)
+      for (const entry of run) {
+        await play(entry, run === endless, true)
+        if (entry.stage === 10) break
+        await page.keyboard.press(String(entry.index + 1))
+      }
+    }
+    console.log(viewport, 'passed, Endless wave 11', endless.at(-1).score, 'Campaign and Endless: Lock, Echo 1 + 2, Fork, Grid')
     await page.close()
   }
 } finally {

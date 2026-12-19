@@ -4,7 +4,7 @@ import { showSetup } from './ui/setup.ts'
 import { localEquipment } from './equipment.ts'
 import { showPaddles, unlocked } from './ui/picker.ts'
 import { rigs, action, aim, chamber, chooseUpgrade, pause, restart, tick } from './game/chamber.ts'
-import { finalStage, step, upgrades, width } from './game/model.ts'
+import { type Laser, finalStage, step, upgrades, width } from './game/model.ts'
 import { renderer } from './render.ts'
 import { enableAudio, tone } from './ui/audio.ts'
 
@@ -56,6 +56,15 @@ function display(id: string, value: number) {
     ).join('') + '</svg>').join('')
 }
 
+function attackName(laser: Laser) {
+  switch (laser.pattern) {
+    case 'echo': return laser.followup ? 'Echo 2' : 'Echo 1'
+    case 'fork': return 'Fork'
+    case 'grid': return 'Grid'
+    default: return 'Lock'
+  }
+}
+
 function instruments() {
   const { score, combo, lives, core, remaining, required, laser } = game
   if (displayedScore !== score) {
@@ -87,10 +96,14 @@ function instruments() {
   write(element('quota'), progress + ' / ' + total)
   fill.style.width = (100 * progress / Math.max(1, total)) + '%'
   const missed = game.missTicks > 0
-  status.classList.toggle('fault', !!laser || missed || game.phase === 'lost')
-  write(status, game.paused ? 'Paused' : game.phase === 'lost' ? 'Out of lives' :
+  write(element('boss-phase'), game.boss ? (core.exposed ? 'Boss · Phase II' : 'Boss · Phase I') : '')
+  // Keep the ticking display outside the live region. Only announce a change of attack.
+  write(element('impact'), laser?.warning ? (Math.ceil(laser.warning * 10 * step) / 10).toFixed(1) + 's' : '')
+  element('signal').classList.toggle('fault', !!laser || missed || game.phase === 'lost')
+  write(status, laser ? (laser.warning ? 'Dodge ' : 'Fired · ') + attackName(laser) :
+    game.paused ? 'Paused' : game.phase === 'lost' ? 'Out of lives' :
     game.phase === 'won' || game.phase === 'upgrade' ? 'Core destroyed' :
-    missed ? 'Life lost' : laser ? 'Dodge laser!' : core.exposed ? 'Hit the core' : 'Expose core')
+    missed ? 'Life lost' : core.exposed ? 'Hit the core' : 'Expose core')
 }
 
 function release() {
@@ -115,7 +128,7 @@ function transition(focus = true) {
   write(element('settings'), game.mode + ' · ' + game.difficulty)
   write(element('stage-label'), endless ? 'Wave ' + game.wave : 'Stage')
   write(element('stage'), endless ? 'Cycle ' + cycle : String(stage).padStart(2, '0') + ' / ' + finalStage)
-  write(element('name'), (game.boss ? 'Boss · ' : '') + game.name)
+  write(element('name'), game.name)
   const kit = [...new Set(game.upgrades)].map(key => {
     const count = game.upgrades.filter(k => k === key).length
     return upgrades[key].label + (count > 1 ? ' ×' + count : '')
