@@ -1,15 +1,123 @@
-body {
-  margin: 0;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  color: #f5f6fc;
-  background: radial-gradient(ellipse at 50% 35%, #162338, #070a11 70%);
-  text-align: center;
-  font-family: system-ui, sans-serif;
+:root {
+  background: #031019;
+  color: #f6fbf6;
+  font: 100%/1.5 system-ui, sans-serif;
+  --cyan: #39f2e1;
+  --heat: #ff9f32;
+  --mist: #a7bfc9;
 }
-main { padding: 1rem; }
-canvas { width: min(70vw, 40vh, 320px); height: auto; }
-p { font: bold 0.8rem monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #55f5d4; }
-h1 { margin: 0 0 1rem; font-size: clamp(2rem, 7vw, 5rem); letter-spacing: -0.055em; line-height: 1; }
-footer { color: #b0bdce; font-size: 0.9rem; }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, p { margin: 0 }
+main {
+  max-width: 1264px;
+  margin: auto;
+  padding: max(16px,env(safe-area-inset-top)) max(32px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(32px,env(safe-area-inset-left));
+}
+#hero {
+  position: relative;
+  isolation: isolate;
+  min-height: min(90dvh, 760px);
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-content: center;
+  justify-items: start;
+  gap: 24px;
+}
+#hero > :not(.art) { grid-column: 1 }
+.art {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+  mask-image: radial-gradient(ellipse 52% 62% at 69% 50%, black 53%, transparent 95%);
+}
+h1 img { display: block; width: 100%; height: auto }
+#hero p:not(.label) { max-width: 30ch; font-size: 1.25rem }
+.label {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+  font: bold .75rem/1rem system-ui;
+  color: var(--mist);
+}
+#hero .label { color: var(--heat) }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0b202d;
+  border: 1px solid #537681;
+  color: inherit;
+  font: 600 1rem/1.5 system-ui;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+button[aria-pressed=true] { color: var(--cyan); border-color: currentColor }
+button:hover { filter: brightness(1.15) }
+button:active { transform: translateY(1px) }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px }
+.primary {
+  border: none;
+  background: linear-gradient(135deg,transparent 4.24px,var(--cyan) 4.25px);
+  color: #031019;
+  font-size: 1.125rem;
+  font-weight: 700;
+  min-width: 152px;
+}
+#play { width: 200px; min-height: 56px }
+svg { width: 24px; height: 24px }
+#game { max-width: 800px; margin: auto; text-align: center; min-height: calc(100dvh - 16px) }
+header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  background: #0b202d;
+  padding: 12px 16px;
+  border-block: 1px solid #234250;
+}
+header div:first-child { text-align: left }
+header div:last-child { text-align: right }
+b { font: bold 1.5rem/1.75rem ui-monospace, monospace }
+i {
+  display: inline-block;
+  width: 9px;
+  height: .8em;
+  transform: skew(-12deg);
+  background: var(--heat);
+  border: 1px solid var(--heat);
+  margin-right: 5px;
+}
+i.empty { background: transparent; border-color: #537681 }
+#field { position: relative; width: min(100%, max(240px, 100dvh - 160px)); margin: auto }
+canvas { display: block; width: 100%; aspect-ratio: 1; touch-action: none; border-radius: 50% }
+#overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #03101988 }
+h2 { font-size: 1.75rem; line-height: 2rem }
+#overlay h2 { padding: 16px 24px; background: #0b202d; border-block: 2px solid var(--cyan) }
+#controls { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center }
+#controls p { color: var(--mist); text-align: left }
+#controls p.fault { color: #ff7268 }
+#options { display: flex; gap: 8px; justify-self: end }
+#sound { padding: 8px }
+footer { max-width: 62ch; margin: 48px auto; border-top: 1px solid #234250; padding-top: 32px; color: var(--mist) }
+footer h2 { color: #f6fbf6 }
+footer p, nav { margin-top: 16px }
+nav { display: flex; gap: 24px }
+a { color: var(--cyan); padding-block: 12px }
+@media (max-width: 719px) {
+  main { padding-inline: max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right)) }
+  #hero { grid-template-columns: 100%; justify-items: center; gap: 16px; text-align: center }
+  h1 { width: min(90%,400px) }
+  .art { position: static; transform: none; height: min(42dvh,88vw); object-fit: cover; object-position: 97% center; mask-image: radial-gradient(ellipse closest-side,black 85%,transparent 105%) }
+  #game { display: grid; align-content: center; gap: 12px }
+  header { padding: 8px }
+  b { font-size: 1.125rem; line-height: 1.5rem }
+  i { width: 6px; margin-right: 4px }
+  #field { width: min(100%, max(240px,100dvh - 264px)) }
+  #controls { grid-template-columns: 1fr; justify-items: center; gap: 12px }
+  #options { justify-self: center }
+  #action { width: min(100%, 280px) }
+}

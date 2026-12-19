@@ -2,7 +2,7 @@
 
 ![Rebound Reactor. A white ball rebounds from a cyan shield around a molten core.](assets/brand/repo-header.png)
 
-Use this guide for the game, landing page and share images. The M0 scene is a development preview. Apply the chamber and HUD specifications when implementing M1.
+Use this guide for the game, landing page and share images. The first chamber uses the gameplay and HUD specifications below.
 
 ## Art direction
 

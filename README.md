@@ -6,27 +6,19 @@ Defend a circular reactor with a rotating shield and turn each ricochet into a c
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-> **Development status — M0**
-> The starter scene and automated checks are ready. Gameplay below is the design for upcoming milestones. There is no published build yet.
+**M1 · First chamber is playable locally.** Clear three diamonds before you lose three lives. No public build is available yet.
 
-A single energy ball is easy to track until a split sends one fragment toward the shield and the other toward a gap. Move early to save both, or sacrifice a life to keep a scoring streak alive.
+## Play
 
-## How a session plays
+Select **Play**, then **Launch**. The ball starts toward six o’clock. Keep the cyan arc under the ball as it reaches the rim. A center catch returns through the core. Catch closer to either end to steer. Each diamond scores 100 points and stays cleared after a miss.
 
-1. Rotate a short shield around the rim. The angle of contact determines the return path.
-2. Bank the ball through charged targets. Consecutive hits build a multiplier. Let a ball escape and the reactor loses a life.
-3. Pick up a longer shield, a temporary slowdown or a second ball. Clear the chamber before the last life burns out.
-4. Face a moving boss chamber every tenth stage. Introduce a new obstacle pattern in the following set.
+- Rotate with ← / → or A / D, move the mouse, or drag around the chamber.
+- Space activates Launch, Pause, Resume or Retry during play. Escape or leaving the window pauses. Resume explicitly to continue.
+- Mute and Reduce effects are independent. Reduced effects starts on when the system requests reduced motion. Reloading resets the run and settings.
 
-## Feel and controls
+See the [playtest steps and evidence](docs/PLAYTEST.md) for a winning route and the [design guide](DESIGN.md) for artwork and controls.
 
-The [design guide](DESIGN.md) covers the game, landing page, typography and [share image](public/rebound-reactor-social.png).
-
-Aim for a black-glass cabinet with a cyan shield, a hot amber core and short light trails. Give every successful return a distinct note. Pitch rises with the combo. Keep flashes and shake optional.
-
-**Proposed controls** — Left/right or A/D to rotate, pointer or touch to aim around the rim. Space launches a ball. Pause on focus loss and resume explicitly.
-
-## Run the scaffold
+## Run locally
 
 Use Node.js 24 LTS and npm. Open the local URL printed by Vite. From the repository root run
 
@@ -39,15 +31,11 @@ scripts/accept.sh
 
 `npm test` runs Node tests, `npm run lint` checks types and `npm run build` writes static files to `dist/`. Use `npm run preview` to inspect that build.
 
-## First playable build
-
-Launch, rotate, bank a ball into three targets, lose a life on a miss and restart after win or loss. Test keyboard and touch.
-
 ## Roadmap
 
-- **M1** · First chamber
-- **M2** · Combo and pickups
-- **M3** · Ten-stage run
+- **M1** · First chamber (playable)
+- **M2** · Combo and pickups (planned)
+- **M3** · Ten-stage run (planned)
 
 See the [build plan](docs/PLAN.md) for dependencies, the [issue tracker](https://github.com/Kodade/rebound-reactor/issues) for active work and the [orchestrator handoff](docs/HANDOFF.md) to start development.
 

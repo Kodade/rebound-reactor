@@ -1,6 +1,6 @@
 # Rebound Reactor
 
-Defend a circular reactor with a rotating shield and turn each ricochet into a chain reaction. M0 is the runnable scaffold. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against current issues and source.
+Defend a circular reactor with a rotating shield and turn each ricochet into a chain reaction. M1 makes the first chamber playable locally. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against current issues and source.
 
 ## Local workflow
 
