@@ -6,9 +6,9 @@ Break through ten industrial chambers, dodge boss lasers and build a better padd
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-**On main** · [M8 boss phases](https://github.com/Kodade/rebound-reactor/issues/22) are unreleased. [Run locally](#run-locally) to play them.
+**[v0.6.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.6.0)** introduces [two phases for each boss](https://github.com/Kodade/rebound-reactor/issues/22) in Campaign and Endless. Dodge the Warden’s follow-up shot and find a gap in the Overlord’s three-lane Grid. [Play the release build](#play-the-release-build).
 
-**Latest release** is [v0.5.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0), with [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19). [Play the release build](#play-the-release-build). Choose Easy, Normal or Hard, play Campaign or Endless, and track six personal bests, lifetime stats and achievements. In v0.5.0, Campaign on Normal plays as it did in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0), which added [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16). [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0) added [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13) and [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
+[v0.5.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0) added [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19) with three difficulties, Endless, six personal bests, lifetime stats and achievements. In v0.5.0, Campaign on Normal plays as it did in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0), which added [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16). [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0) added [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13) and [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
 
 The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
 
@@ -41,14 +41,14 @@ Opening **Records** (**R**), opening **How to play** or leaving the window pause
 
 In Campaign and every Endless cycle, move the hub at the center of your paddle into a clear gap before the countdown ends. Look for a check mark on the hub. The rail can cross a stripe. If any part of the hub touches a stripe when it fires, you lose one life, even with Net. Once it fires, you can cross the beam safely.
 
-On main, exposing the core starts Phase II. A warning already on screen keeps its lanes and countdown.
+Exposing the core starts Phase II. A warning already on screen keeps its lanes and countdown.
 
 | Boss | Phase I · Break bricks | Phase II · Hit the core |
 | --- | --- | --- |
 | Warden · 5 | **Lock** marks your hub. Move to either side. | **Echo 1** aims like Lock. **Echo 2** marks your new position after the first pulse. Dodge again on the fresh countdown. |
 | Overlord · 10 | **Fork** marks your hub and a second lane. Both fire together. | **Grid** fires three lanes at once. Near a wall, steer into the first gap toward the middle. |
 
-The [v0.5.0 build](#play-the-release-build) uses one aimed lane throughout both fights.
+The [v0.5.0 build](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0) used one aimed lane throughout both fights.
 
 ### Choose a paddle
 
@@ -98,11 +98,11 @@ After each tenth wave, choose from three fresh offers. Your pick replaces all pr
 
 ## Play the release build
 
-Download `rebound-reactor-v0.5.0-web.zip` from the [v0.5.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0). With Python 3 installed, run these commands from your download folder.
+Download `rebound-reactor-v0.6.0-web.zip` from the [v0.6.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.6.0). With Python 3 installed, run these commands from your download folder.
 
 ```sh
-unzip rebound-reactor-v0.5.0-web.zip
-cd rebound-reactor-v0.5.0
+unzip rebound-reactor-v0.6.0-web.zip
+cd rebound-reactor-v0.6.0
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
