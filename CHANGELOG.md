@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 · 2026-12-19
+
+First release. Download `rebound-reactor-v0.1.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and serve it locally as the [README](README.md#play-the-release-build) describes. There is no hosted version.
+
+- **Ten-stage run.** Nine escalating target patterns, then a boss with a rotating armor ring and a reverse-moving eye. Three lives, with score and lives carried between stages.
+- **Shield play.** Rotate with the keyboard, mouse or touch. Where the ball meets the shield steers the return. A swept rim check stops fast balls from tunnelling through.
+- **Combo scoring.** Consecutive targets score 100, 200, 300 and so on. Losing the last ball resets the combo.
+- **Pickups.** Wide and Slow can overlap and their timers run only during flight. Split adds a second ball.
+- **Local best.** A versioned record in local storage that leaves unrecognized data intact.
+- **Offline play.** A service worker caches the static build after the first visit.
+- **Comfort settings.** Mute and Reduce effects. Reduce effects follows the system reduced-motion setting. Pause on Escape or lost focus.
