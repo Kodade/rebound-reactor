@@ -1,8 +1,5 @@
 import { rigs, type Rig } from '../game/chamber.ts'
 
-const goals = {
-  stock: '', barge: 'Clear stage 1', dart: 'Beat the Warden', forge: 'Beat the Overlord',
-}
 const rails = {
   stock: 'M10 5H80L84 10 80 15H10L6 10Z',
   barge: 'M1 4H89V14L78 18H12L1 14Z',
@@ -23,7 +20,7 @@ export function showPaddles(dialog: HTMLDialogElement, selected: Rig, cleared: n
     button.disabled = unlock > cleared
     button.setAttribute('aria-pressed', String(selected === key))
     button.autofocus = selected === key
-    const state = button.disabled ? 'Locked · ' + goals[key] : selected === key ? 'Selected' : 'Equip'
+    const state = button.disabled ? `Locked · Clear stage ${unlock}` : selected === key ? 'Selected' : 'Equip'
     button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 90 22">
       <path fill="#127183" stroke="#39f2e1" stroke-width="2" d="${rails[key]}"/>
       <path stroke="#84fff3" stroke-width="2" d="M28 7h34"/>

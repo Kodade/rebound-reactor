@@ -58,11 +58,14 @@ export function indicators(c: Context, game: Game, shot?: Shot) {
         for (const s of [-1, 1]) line(c, dark, 4, x - 6, y - s * 6, x + 6, y + s * 6)
       } else line(c, dark, 4, x - 8, y, x - 2, y + 5, x + 8, y - 5)
     }
-    const name = shot.pattern === 'echo' ? (shot.followup ? 'ECHO 2' : 'ECHO 1') : shot.pattern.toUpperCase()
+    const paired = ['echo', 'canon', 'maw'].includes(shot.pattern)
+    const name = shot.pattern.toUpperCase() + (paired ? (shot.followup ? ' 2' : ' 1') : '')
     const timer = shot.warning ? (Math.ceil(shot.warning * step * 10) / 10).toFixed(1) + 's' : 'FIRE'
     bevel(c, '#360918', width - 220, 0, 216, 34, 7)
     c.fillStyle = shot.warning ? '#fff1dd' : heat
-    c.fillText(name + '  ' + timer, width - 112, 27)
+    const label = name + '  ' + timer
+    if (shot.pattern === 'canon') c.fillText(label, width - 112, 27, 204)
+    else c.fillText(label, width - 112, 27)
   }
   c.restore()
 }

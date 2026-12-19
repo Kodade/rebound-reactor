@@ -403,3 +403,15 @@ nav { display: flex; gap: 1em }
   #choices { gap: .25em }
   #choices strong { display: inline; margin-right: .4em }
 }
+
+#setup { flex-direction: column; gap: 0 }
+#dive-hint { font-size: .9em; color: var(--mist) }
+
+/* Give the three score columns room for full campaign names on phones. */
+#records-dialog .summary table { table-layout: auto }
+#records-dialog .summary th:first-child { width: auto }
+#records-dialog .summary :is(th, td) { padding-inline: .25rem }
+@media (max-width: 25rem) {
+  #records-dialog .summary table { font-size: clamp(.75rem, 3.7vw, .9rem) }
+  #records-dialog .summary :is(th, td) { padding-inline: .1rem }
+}

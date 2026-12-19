@@ -14,6 +14,7 @@ test -s tests/chamber.test.mjs
 test -s tests/pickups.test.mjs
 test -s tests/run.test.mjs
 test -s tests/replay.test.mjs
+test -s tests/undertow-replay.test.mjs
 test -s tests/offline.test.mjs
 grep -q 'id="stage"' dist/index.html
 grep -q 'id="best"' dist/index.html

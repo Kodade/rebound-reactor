@@ -2,12 +2,14 @@ import type { Game } from '../game/model.ts'
 import { bevel, bolt, dark, disc, glow, heat, line, rect, shade, stripes, turn, type Context } from './metal.ts'
 
 // One double-resolution casting per chassis. The hoses run off the top of the bay.
-const frames = new Map<number, HTMLCanvasElement>()
+const frames = new Map<string, HTMLCanvasElement>()
 const steel = ['#c3d5da', '#597583', '#1c3041', '#0b1826', '#758d9c', '#263548']
 
 function housing(game: Game) {
   const model = game.boss ? game.stage : 0
-  const cached = frames.get(model)
+  const aquatic = game.mode === 'undertow' && game.boss
+  const key = (aquatic ? 'sea' : 'bay') + model
+  const cached = frames.get(key)
   if (cached) return cached
   const sprite = document.createElement('canvas')
   sprite.width = 800
@@ -20,7 +22,7 @@ function housing(game: Game) {
   for (const side of [-1, 1]) {
     c.save()
     c.scale(side, 1)
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < (aquatic ? 1 : 3); i++) {
       const x = half + 21 + 16 * i, y = -15 + i * 15
       const pipe = [half - 15, y, x, y, x + 36, y - 36, x + 36, -80]
       line(c, dark, 14, ...pipe)
@@ -33,7 +35,13 @@ function housing(game: Game) {
     bevel(c, dark, 0, -42, half, 86, model === 5 ? 5 : 15)
     bevel(c, metal, 0, -40, half - 2, 80, model === 5 ? 4 : 14)
     bevel(c, '#08131e', 6, -34, half - 14, 68, 7)
-    if (model === 10) {
+    if (aquatic) {
+      const trim = model === 5 ? '#6de7ed' : '#ff8154'
+      bevel(c, trim, 36, -33, 51, 43, 12)
+      bevel(c, '#071322', 39, -30, 45, 37, 10)
+      for (let i = 0; i < 5; i++) rect(c, '#304553', 44 + 8 * i, -23, 5, 22)
+      for (const x of [46, 79]) bolt(c, x, 32, 3)
+    } else if (model === 10) {
       // Overlord's swept crown and split lower mandible.
       for (const sign of [-1, 1]) {
         const edge = [25, sign * 34, 48, sign * 22, 84, sign * 38, 91, sign * 16]
@@ -69,7 +77,7 @@ function housing(game: Game) {
     rect(c, '#344957', -7, -34, 14, 4)
     bolt(c, 0, -38)
   }
-  frames.set(model, sprite)
+  frames.set(key, sprite)
   return sprite
 }
 
@@ -154,10 +162,16 @@ export function reactor(c: Context, game: Game, rotation: number, pulsePhase: nu
     c.save()
     c.scale(side, 1)
     if (game.boss) {
-      if (game.stage === 5) warden(c, exposed, charge, ((game.laser?.x ?? game.paddle.x) - x) * side)
+      if (game.mode === 'undertow') {
+        if (game.stage === 5) horns(c, exposed, charge, pulse)
+        else jaws(c, exposed, charge, pulse)
+        for (let i = 0; i < 5; i++) {
+          if (charge > i / 5) rect(c, '#ff3951', 44 + 8 * i, -23, 5, 22)
+        }
+      } else if (game.stage === 5) warden(c, exposed, charge, ((game.laser?.x ?? game.paddle.x) - x) * side)
       else overlord(c, exposed, charge)
       line(c, exposed ? '#ffbb43' : '#adc8d2', 3, 4, -41, 85, -41, 92, -34, 92, 34, 85, 41, 4, 41)
-      sensor(c, game.stage === 10, charge)
+      if (game.mode !== 'undertow') sensor(c, game.stage === 10, charge)
     } else {
       for (let i = 0; i < 4; i++) {
         rect(c, exposed || i < litSegments ? heat : '#87422b', 43, 8 - i * 7, 22, 2)
@@ -204,4 +218,57 @@ export function reactor(c: Context, game: Game, rotation: number, pulsePhase: nu
     rect(c, heat, -1.5, 1, 3, 6)
   }
   c.restore()
+}
+
+// Siren opens a second pair of flared sonar bells on exposure.
+function horns(c: Context, exposed: boolean, charge: number, pulse: number) {
+  for (const sign of exposed ? [-1, 1] : [0]) {
+    c.save()
+    c.translate(88, sign * 21)
+    c.rotate(sign * (.09 + .035 * pulse))
+    const tip = 76 + 10 * charge + 2 * pulse
+    const radius = exposed ? 17 : 33
+    line(c, dark, 9, 0, -10, 31, -10, tip, -radius, tip, radius, 31, 10, 0, 10, 0, -10)
+    c.fillStyle = shade(c, -radius, radius, ['#acf8ff', '#278fa4', '#133253', '#7364bf'])
+    c.fill()
+    for (const x of [8, 21, 34]) rect(c, '#0d273a', x, -12, 6, 24)
+    bevel(c, '#8cf9ff', tip - 11, -radius - 3, 22, radius * 2 + 6, 9)
+    bevel(c, dark, tip - 7, -radius, 14, radius * 2, 6)
+    rect(c, charge ? '#ff304b' : '#cf86ff', tip - 4, -radius + 5, 8, radius * 2 - 10)
+    for (let i = 0; i < 3; i++) {
+      c.beginPath()
+      c.arc(tip, 0, 21 + i * 12, -.67, .67)
+      c.strokeStyle = charge > i / 3 ? '#ff4050' : '#6ae8ff'
+      c.lineWidth = 4
+      c.stroke()
+    }
+    c.restore()
+  }
+}
+
+// Leviathan's plated jaws unhinge, exposing two rows of illuminated teeth.
+function jaws(c: Context, exposed: boolean, charge: number, pulse: number) {
+  bevel(c, '#150d1d', 88, -15, 106, 30, 14)
+  for (const sign of [-1, 1]) {
+    c.save()
+    c.translate(88, 0)
+    c.scale(1, sign)
+    c.rotate((exposed ? .18 : -.03) + .06 * charge + pulse * .025)
+    for (let i = 0; i < 5; i++) {
+      const x = 13 + 19 * i
+      const length = (i % 2 ? 9 : 16) + charge * 3
+      line(c, dark, 4, x, 21, x + 13, 21, x + 4, 19 - length, x, 21)
+      c.fillStyle = charge > i / 5 ? '#ff364b' : '#ffc581'
+      c.fill()
+    }
+    line(c, dark, 6, 0, 10, 79, 16, 123, 4, 93, 28, 30, 37, 0, 31, 0, 10)
+    c.fillStyle = shade(c, 12, 37, ['#ff9162', '#933843', '#301d36'])
+    c.fill()
+    line(c, '#ff9162', 3, 14, 29, 71, 24, 106, 14)
+    for (const x of [16, 36, 56]) bolt(c, x, 22, 3)
+    c.restore()
+  }
+  disc(c, dark, 95, 0, 14)
+  disc(c, charge ? '#ff273e' : '#ff8f35', 95, 0, 10)
+  bevel(c, dark, 92, -8, 6, 16)
 }

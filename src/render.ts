@@ -1,3 +1,4 @@
+import { bubbles, currents, submerged } from './art/submerged.ts'
 import { attack, beams, indicators } from './art/attack.ts'
 import { feedback, pickupColor } from './art/effects.ts'
 import { drawHardware } from './art/hardware.ts'
@@ -56,7 +57,9 @@ export function renderer(canvas: HTMLCanvasElement) {
   const background = document.createElement('canvas')
   const sprites = new Map<string, HTMLCanvasElement>()
   const trails = new Map<Ball, Point[]>()
-  let stage = 0, time = 0, shake = 0
+  let cachedStage = 0
+  let cachedMode: Game['mode'] | undefined
+  let time = 0, shake = 0
   let rotation = 0, pulsePhase = 0
   const effects = feedback()
 
@@ -105,21 +108,26 @@ export function renderer(canvas: HTMLCanvasElement) {
       canvas.width = pixels
       canvas.height = Math.round(pixels * height / width)
     }
-    if (stage !== game.stage || background.width !== pixels || background.height !== canvas.height) {
-      stage = game.stage
+    const { mode, stage } = game
+    const underwater = mode === 'undertow'
+    if (cachedMode !== mode || cachedStage !== stage || background.width !== pixels || background.height !== canvas.height) {
+      cachedMode = mode
+      cachedStage = stage
       sprites.clear()
       background.width = pixels
       background.height = canvas.height
       const bg = background.getContext('2d')!
       bg.scale(pixels / width, canvas.height / height)
-      bay(bg, stage)
+      if (underwater) submerged(bg, stage)
+      else bay(bg, stage)
     }
     c.setTransform(pixels / width, 0, 0, canvas.height / height, 0, 0)
     c.drawImage(background, 0, 0, width, height)
     c.save()
     c.translate(shake * 16 * Math.sin(time * 109), shake * 12 * Math.cos(time * 151))
-    // Slow vapor from the side vents, frozen when effects are off.
-    for (const x of [34, 766]) for (let i = 0; i < 4; i++) {
+    // Bubbles and vent vapor freeze when effects are off.
+    if (underwater) bubbles(c, time)
+    else for (const x of [34, 766]) for (let i = 0; i < 4; i++) {
       const t = (time * .42 + i / 4) % 1
       c.globalAlpha = .15 * (1 - t)
       glow(c, lights[stage - 1], x + Math.sin(i + t * 4) * 13, 495 - t * 115, 17 + t * 40)
@@ -136,7 +144,8 @@ export function renderer(canvas: HTMLCanvasElement) {
       }
       c.drawImage(sprite, b.x - b.w / 2 - 2, b.y - b.h / 2 - 2, b.w + 4, b.h + 8)
     }
-    drawHardware(c, game.stage, game.ticks)
+    if (underwater) currents(c, stage, game.ticks, time)
+    else drawHardware(c, game.stage, game.ticks)
     effects.draw(c)
     c.restore()
     if (game.net) safetyNet(c)

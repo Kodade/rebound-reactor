@@ -61,6 +61,10 @@ function attackName(laser: Laser) {
     case 'echo': return laser.followup ? 'Echo 2' : 'Echo 1'
     case 'fork': return 'Fork'
     case 'grid': return 'Grid'
+    case 'duet': return 'Duet'
+    case 'canon': return laser.followup ? 'Canon 2' : 'Canon 1'
+    case 'ribs': return 'Ribs'
+    case 'maw': return laser.followup ? 'Maw 2' : 'Maw 1'
     default: return 'Lock'
   }
 }
@@ -134,6 +138,7 @@ function transition(focus = true) {
     return upgrades[key].label + (count > 1 ? ' ×' + count : '')
   })
   setup.hidden = paddle.hidden = game.started
+  element('dive-hint').hidden = game.mode === 'undertow'
   const rig = rigs[game.rig].label
   write(element('loadout'), kit.length ? [rig, ...kit].join(' · ') : rig + ' paddle')
   for (const key of ['net', 'pierce']) element(key).parentElement!.hidden = game.rig === 'stock'
@@ -158,7 +163,8 @@ function transition(focus = true) {
     }
   }
   overlay.hidden = !paused && !ended && !selecting
-  write(overlay.querySelector('h2')!, paused ? 'Paused' : selecting ? 'Chamber clear' : phase === 'won' ? 'Plant demolished' : 'Game over')
+  const victory = game.mode === 'undertow' ? 'Undertow cleared' : 'Plant demolished'
+  write(overlay.querySelector('h2')!, paused ? 'Paused' : selecting ? 'Chamber clear' : phase === 'won' ? victory : 'Game over')
   reset.hidden = !paused
   choices.hidden = !selecting
   if (selecting) {

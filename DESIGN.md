@@ -30,13 +30,19 @@ Center a 16∶9 landscape cabinet. Give each instrument panel 16% of the width a
 
 On narrow screens, place stage, scores, lives, combo and objective above the field. Put a drag strip directly below the paddle so a thumb can steer without obscuring the catch. Stack powers, upgrades and actions below it. Respect safe areas and dynamic viewport height.
 
-Keep mode, difficulty and the matching Best visible. In Endless, show the absolute wave and cycle alongside the chamber identity. Offer Run setup and paddle selection before the first launch. Keep Records scrollable on narrow phones, with text for goals, progress and earned status. Announce achievements on pause, between stages or at run end so the ball stays clear.
+Keep mode, difficulty and the matching Best visible. In Endless, show the absolute wave and cycle alongside the chamber identity. Show Campaign, Undertow and Endless in Run setup with Campaign selected by default. Offer Run setup and paddle selection before the first launch. Keep Records scrollable on narrow phones, with text for goals, progress and earned status. Announce achievements on pause, between stages or at run end so the ball stays clear.
 
 ## Chamber and reactor
 
-Give each chamber a distinct silhouette, from the Warden’s vault door to interlocking gears. Dim the center and catch zone. Cache the active bay at canvas resolution and rebuild it on stage or size changes. Cache each reactor housing by model and each brick face by material, size and damage. Draw all scenery locally in Canvas 2D.
+Give each chamber a distinct silhouette, from the Warden’s vault door to interlocking gears. Dim the center and catch zone. Cache the active bay at canvas resolution and rebuild it on mode, stage or size changes. Cache each reactor housing by model and each brick face by material, size and damage. Draw all scenery locally in Canvas 2D.
 
 Fill the amber ring around the turning turbine as Brick quota rises. On exposure, replace the lock with a hot core and drain the ring with Core HP. The Warden’s round ports and Overlord’s slanted sensors light red as the laser charges.
+
+### Undertow
+
+Frame the submerged machinery with dark water and industrial structures. Keep scenery behind the brick faces and the center approach clear. Show the full jet area with directional arrows that read when still. Align each round bumper with its moving contact surface. Keep piston travel visible with reduced effects.
+
+Use paired acoustic horns to echo the Siren’s mirrored lanes. Open Leviathan’s plated jaws to reveal two rows of illuminated teeth. Signal exposure independently of the active warning. Give each boss a distinct warning sound and keep the second Canon or Maw countdown visible with sound off.
 
 ## Materials and feedback
 
