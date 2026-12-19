@@ -6,7 +6,7 @@ Defend a circular reactor with a rotating shield and turn each ricochet into a c
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-**M3 · Ten stages are playable locally.** Clear nine patterns and defeat the moving boss with three lives. No public build is available yet.
+**v0.1.0 · Ten stages are playable.** Clear nine patterns and defeat the moving boss with three lives. Download the web build from the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0). There is no hosted version. See the [changelog](CHANGELOG.md).
 
 ## Play
 
@@ -25,6 +25,18 @@ Each escaping ball costs a life. Keep a ball in play to preserve the combo. Lose
 **Best** updates as soon as the score improves. The browser stores a version 1 record in local storage under `rebound-reactor.best` for this origin. Unrecognized records stay intact. The game honors readable best values and uses a separate `.v1` slot if needed. If both slots are protected or storage is blocked or full, improvements last for this page session.
 
 See the [playtest steps and evidence](docs/PLAYTEST.md) for a winning route and the [design guide](DESIGN.md) for artwork and controls.
+
+## Play the release build
+
+Download `rebound-reactor-v0.1.0-web.zip` from the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and serve it locally. Python 3 is the only requirement.
+
+```sh
+unzip rebound-reactor-v0.1.0-web.zip
+cd rebound-reactor-v0.1.0
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Visit http://127.0.0.1:8000/. Opening `index.html` directly from disk does not work. Once the page has loaded, the offline worker caches the game for that address.
 
 ## Run locally
 
