@@ -1,10 +1,10 @@
 # Rebound Reactor build plan
 
-[M5 · Visual polish](https://github.com/Kodade/rebound-reactor/issues/13) is in the public [v0.3.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). The earlier [v0.2.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
+[M6 · Progression and unlockable paddles](https://github.com/Kodade/rebound-reactor/issues/16) is in the public [v0.4.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). [M5 · Visual polish](https://github.com/Kodade/rebound-reactor/issues/13) shipped in [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). The earlier [v0.2.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
 
 ## [M6 · Progression and unlockable paddles](https://github.com/Kodade/rebound-reactor/issues/16)
 
-On main only. Keep [v0.3.0](../README.md#play-the-release-build) as the public build.
+Released in [v0.4.0](../README.md#play-the-release-build). Stock matches [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0).
 
 - Start on Stock. Show goals, new unlocks and the selected paddle. Offer Barge, Dart and Forge after clears 1, 5 and 10. Allow keyboard, mouse and touch selection only before the first serve.
 - Keep equipment across retries and offline reloads. Preserve Best and unknown saves. Support session play without storage.
