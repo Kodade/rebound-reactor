@@ -6,7 +6,7 @@ Break through ten industrial chambers, dodge boss lasers and build a better padd
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-**Current source** includes [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). [Run it locally](#run-locally). The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
+**Latest release** is [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0), with [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). [Play the release build](#play-the-release-build) or [run it locally](#run-locally). The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
 
 ## Play
 
@@ -50,6 +50,18 @@ After each of the first nine cores, choose one of three offers and launch again.
 | Coolant | Slow the balls for the rest of the run. |
 
 Retry after a win or loss starts a fresh run with the stock paddle. Reloading also resets settings.
+
+## Play the release build
+
+Download `rebound-reactor-v0.2.0-web.zip` from the [v0.2.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0). With Python 3 installed, run these commands from your download folder.
+
+```sh
+unzip rebound-reactor-v0.2.0-web.zip
+cd rebound-reactor-v0.2.0
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8000/. There is no hosted version.
 
 ## Run locally
 
