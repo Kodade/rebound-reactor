@@ -2,11 +2,9 @@
 
 [Game design](../README.md) · [Milestones](https://github.com/Kodade/rebound-reactor/milestones) · [Contributor guide](../AGENTS.md)
 
-## First decision to test
+## Current status
 
-A single energy ball is easy to track until a split sends one fragment toward the shield and the other toward a gap. Move early to save both, or sacrifice a life to keep a scoring streak alive.
-
-Start with **first chamber**. Launch, rotate, bank a ball into three targets, lose a life on a miss and restart after win or loss. Test keyboard and touch. Use simple geometry until the central interaction is convincing. Collect a reproducible playtest before adding content.
+M1 is playable locally. See the [repeatable first chamber playtest](PLAYTEST.md). M2 will introduce the decision to split the ball and defend multiple paths.
 
 ## Delivery order
 
@@ -31,7 +29,7 @@ Save versioned records locally. Verify empty, corrupt and older saves without ov
 
 ## Acceptance
 
-Run `scripts/accept.sh` in CI and locally. M0 checks project integrity. Expand coverage alongside each feature.
+Run `scripts/accept.sh` in CI and locally. M1 checks the production build, control assets and gameplay traces. Expand coverage alongside each feature.
 
 **M1 regression cases** — Cover a hit spanning 0°/360°, an uncovered miss, a high-speed return and a retry with no leftover input or combo.
 

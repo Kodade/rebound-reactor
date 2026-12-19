@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Rebound Reactor</title>
     <meta name="theme-color" content="#031019" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
@@ -21,10 +21,41 @@
   </head>
   <body>
     <main>
-      <canvas width="320" height="320" aria-hidden="true"></canvas>
-      <p>Ködade Arcade &nbsp; / &nbsp; M0</p>
-      <h1>Rebound Reactor</h1>
-      <footer>Development preview · First chamber coming next</footer>
+      <section id="hero">
+        <p class="label">Ködade Arcade</p>
+        <h1><img src="/assets/brand/wordmark.svg" alt="Rebound Reactor"></h1>
+        <img class="art" src="/assets/brand/chamber.png" alt="">
+        <p>Defend the rim. Bank the ball through all three diamonds.</p>
+        <button id="play" class="primary"><svg><use href="/icons/controls.svg#play"/></svg>Play</button>
+      </section>
+      <section id="game" hidden aria-label="First chamber">
+        <header>
+          <div><span class="label">Score</span><b id="score">0000</b></div>
+          <div><span class="label">Stage</span><b>01</b></div>
+          <div><span class="label">Lives</span><b><i></i><i></i><i></i><span id="lives">3</span></b></div>
+        </header>
+        <div id="field">
+          <canvas tabindex="0" aria-label="Chamber. Aim with arrows or drag. Space launches or pauses."></canvas>
+          <div id="overlay" hidden><h2></h2></div>
+        </div>
+        <div id="controls">
+          <p role="status"></p>
+          <button id="action" class="primary"><svg><use/></svg><span></span></button>
+          <div id="options">
+            <button id="sound" aria-label="Mute sound" aria-pressed="false"><svg><use href="/icons/controls.svg#sound"/></svg></button>
+            <button id="effects" aria-pressed="false">Reduce effects</button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <h2>How to play</h2>
+        <p>Press Space to launch, pause, resume or retry. Rotate with ← / → or A / D. Move the pointer or drag around the rim to aim.</p>
+        <p>Catch near the middle to return through the core. Catch near an end to cut across the chamber. Each diamond earns 100 points. Miss three times and the run ends.</p>
+        <p>Runs and settings last until you reload. No data leaves this game.</p>
+        <nav><a href="https://github.com/Kodade/rebound-reactor">Source</a>
+          <a href="https://github.com/Kodade/rebound-reactor/blob/main/CREDITS.md">Credits</a>
+          <a href="https://github.com/Kodade/rebound-reactor/blob/main/LICENSE">MIT license</a></nav>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
