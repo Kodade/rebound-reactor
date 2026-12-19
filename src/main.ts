@@ -1,205 +1,244 @@
 import { localBest } from './best.ts'
-import { action, finalStage, restart, chamber, pause, step, tick, type Cue } from './game/chamber.ts'
+import { action, aim, chamber, chooseUpgrade, pause, restart, tick } from './game/chamber.ts'
+import { finalStage, step, upgrades, width } from './game/model.ts'
 import { renderer } from './render.ts'
+import { enableAudio, tone } from './ui/audio.ts'
 
 const element = (id: string) => document.getElementById(id)!
 const canvas = document.querySelector('canvas')!
+const field = element('field')
 const view = renderer(canvas)
 const game = chamber()
+const best = localBest(() => window.localStorage)
 const button = element('action')
 const reset = element('restart')
-const best = localBest(() => window.localStorage)
 const sound = element('sound')
 const effects = element('effects')
-const status = document.querySelector('[role=status]')!
+const status = document.querySelector<HTMLElement>('[role=status]')!
+const fill = document.querySelector<HTMLElement>('.gauge div')!
 const overlay = element('overlay')
-const cabinet = element('game')
-let muted = false
+const choices = element('choices')
+const options = Array.from(choices.querySelectorAll('button'))
+const manual = document.querySelector('dialog')!
 let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-let audio: AudioContext | undefined
 let pointer: number | undefined
-let previous = 0
+let displayedScore = -1
+let previous = performance.now()
 let accumulator = 0
+const held = new Set<string>()
 
-function enableAudio() {
-  if (muted || !window.AudioContext) return
-  audio ??= new AudioContext()
-  void audio.resume()
+function write(node: Element, text: string) {
+  if (node.textContent !== text) node.textContent = text
 }
 
-function tone({ kind, combo }: Cue) {
-  if (!audio || muted) return
-  const note = audio.createOscillator()
-  const volume = audio.createGain()
-  const now = audio.currentTime
-  note.frequency.value = { return: 440 * 2 ** (combo / 6), miss: 146, target: 880 * 2 ** (combo / 6), pickup: 660 }[kind]
-  note.frequency.exponentialRampToValueAtTime(note.frequency.value * (kind === 'miss' ? .5 : 1.5), now + .1)
-  volume.gain.setValueAtTime(.075, now)
-  volume.gain.exponentialRampToValueAtTime(.0001, now + .22)
-  note.connect(volume).connect(audio.destination)
-  note.start()
-  note.stop(now + .23)
+// Seven-segment displays keep real text for assistive technology.
+function display(id: string, value: number) {
+  const node = element(id)
+  const digits = String(value).padStart(6, '0')
+  const paths = ['M2 1h6','M9 2v5','M9 9v5','M2 15h6','M1 9v5','M1 2v5','M2 8h6']
+  const masks = [63,6,91,79,102,109,125,7,127,111]
+  node.innerHTML = '<span>' + digits + '</span>' + [...digits].map(digit =>
+    '<svg aria-hidden="true" viewBox="0 0 10 16">' + paths.map((path, i) =>
+      '<path opacity="' + (masks[Number(digit)] & (1 << i) ? 1 : .09) + '" d="' + path + '"/>'
+    ).join('') + '</svg>').join('')
 }
 
-function powers() {
-  for (const p of game.pickups) {
-    const node = element(p.kind)
-    const seconds = p.kind === 'split' ? 0 : Math.ceil(game[p.kind] * step)
-    const split = p.kind === 'split' && game.balls.length > 1
-    const label = { wide: 'W Wide', slow: 'S Slow', split: '+ Split' }[p.kind]
-    node.textContent = split ? '2 balls' : seconds ? label + ' ' + seconds + 's' : label
-    node.classList.toggle('spent', !p.active && !seconds && !split)
+function instruments() {
+  const { score, combo, lives, core, remaining, required, laser } = game
+  if (displayedScore !== score) {
+    displayedScore = score
+    display('score', score)
+    display('best', best(score))
   }
+  if (element('lives').textContent !== String(lives)) {
+    write(element('lives'), String(lives))
+    element('bars').replaceChildren(...Array.from({ length: Math.max(lives, 3) }, (_, i) => {
+      const bar = document.createElement('i')
+      bar.classList.toggle('empty', i >= lives)
+      return bar
+    }))
+  }
+  write(element('combo'), '×' + combo)
+  for (const key of ['wide','slow'] as const) {
+    write(element(key), game[key] ? Math.ceil(game[key] * step) + 's' : '—')
+  }
+  write(element('split'), game.balls.length > 1 ? '×' + game.balls.length : '—')
+  const progress = core.exposed ? core.hp : required - remaining
+  const total = core.exposed ? core.maxHp : required
+  write(element('target'), core.exposed ? 'Core HP' : 'Brick quota')
+  write(element('quota'), progress + ' / ' + total)
+  fill.style.width = (100 * progress / Math.max(1, total)) + '%'
+  const missed = game.missTicks > 0
+  status.classList.toggle('fault', !!laser || missed || game.phase === 'lost')
+  write(status, game.paused ? 'Paused' : game.phase === 'lost' ? 'Out of lives' :
+    game.phase === 'won' || game.phase === 'upgrade' ? 'Core destroyed' :
+    missed ? 'Life lost' : laser ? 'Dodge laser!' : core.exposed ? 'Hit the core' : 'Expose core')
 }
 
-function refresh() {
-  powers()
-  element('combo').textContent = game.combo ? '×' + game.combo : ''
-  const { phase, lives, score, paused } = game
-  const ended = phase === 'won' || phase === 'lost'
-  const advance = phase === 'won' && game.stage < finalStage
-  const boss = game.stage === finalStage
-  const hits = game.targets.filter(t => !t.active).length
-  const progress = boss ? hits < 6 ? 'Armor ' + hits + ' / 6' : 'Hit the eye' :
-    hits + ' / ' + game.targets.length + ' diamonds'
-  element('stage').textContent = String(game.stage).padStart(2, '0') + ' / ' + finalStage
-  element('best').textContent = String(best(score)).padStart(4, '0')
-  reset.hidden = !advance && !paused
-  const missed = game.missTicks > 0 && phase !== 'lost' && phase !== 'won'
-  element('score').textContent = String(score).padStart(4, '0')
-  element('lives').textContent = String(lives)
-  document.querySelectorAll('i').forEach((bar, i) => bar.classList.toggle('empty', i >= lives))
-  overlay.hidden = !paused && !ended
-  overlay.querySelector('h2')!.textContent = paused ? 'Paused' : advance ? 'Chamber clear' : phase === 'won' ? 'Reactor secured' : 'Game over'
-  status.classList.toggle('fault', !paused && (missed || phase === 'lost'))
-  status.textContent = paused ? 'Run suspended' : missed ? '× Miss · Life lost' :
-    phase === 'lost' ? '× Out of lives' : advance ? 'Stage ' + game.stage + ' complete' :
-    phase === 'won' ? 'All ten stages clear' : phase === 'ready' && !boss ? 'Catch at six o’clock' : progress
-  const label = paused ? 'Resume' : advance ? 'Next stage' : ended ? 'Retry' : phase === 'ready' ? 'Launch' : 'Pause'
-  button.querySelector('span')!.textContent = label
-  button.querySelector('use')!.setAttribute('href', '/icons/controls.svg#' + (ended && !advance ? 'restart' : label === 'Pause' ? 'pause' : 'play'))
-  effects.setAttribute('aria-pressed', String(reduced))
-  view.draw(game)
-}
-
-function transition() {
+function release() {
+  held.clear()
+  game.left = game.right = false
+  if (pointer !== undefined && field.hasPointerCapture(pointer)) field.releasePointerCapture(pointer)
   pointer = undefined
+}
+
+function transition(focus = true) {
+  release()
   accumulator = 0
   previous = performance.now()
-  refresh()
+  const { paused, phase, stage } = game
+  const selecting = phase === 'upgrade'
+  const ended = phase === 'lost' || phase === 'won'
+  const playing = !paused && phase === 'playing'
+  if (!paused && phase === 'ready') view.clear()
+  write(element('stage'), String(stage).padStart(2, '0') + ' / ' + finalStage)
+  write(element('name'), (game.boss ? 'Boss · ' : '') + game.name)
+  const kit = [...new Set(game.upgrades)].map(key => {
+    const count = game.upgrades.filter(k => k === key).length
+    return upgrades[key].label + (count > 1 ? ' ×' + count : '')
+  })
+  write(element('loadout'), kit.join(' · ') || 'Stock paddle')
+  overlay.hidden = !paused && !ended && !selecting
+  write(overlay.querySelector('h2')!, paused ? 'Paused' : selecting ? 'Chamber clear' : phase === 'won' ? 'Plant demolished' : 'Game over')
+  reset.hidden = !paused
+  choices.hidden = !selecting
+  if (selecting) game.choices.forEach((key, i) => {
+    const { label, description } = upgrades[key]
+    const title = document.createElement('strong')
+    title.textContent = (i + 1) + ' · ' + label
+    options[i].replaceChildren(title, description)
+  })
+  const label = paused ? 'Resume' : ended ? 'Retry' : selecting ? 'Choose' : playing ? 'Pause' : 'Launch'
+  write(button.querySelector('span')!, label)
+  button.querySelector('use')!.setAttribute('href', '/icons/controls.svg#' + (ended ? 'restart' : playing ? 'pause' : 'play'))
+  button.hidden = selecting
+  effects.setAttribute('aria-pressed', String(reduced))
+  instruments()
+  view.draw(game)
+  if (focus) (playing ? canvas : selecting ? options[0] : button).focus({ preventScroll: true })
 }
 
 function activate() {
+  if (manual.open || game.phase === 'upgrade') return
   enableAudio()
   action(game)
-  if (!game.paused && game.phase === 'ready') view.clear()
   transition()
-  if (game.phase === 'playing' && !game.paused) {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-    canvas.focus({ preventScroll: true })
-  } else button.focus({ preventScroll: true })
-}
-
-element('play').onclick = () => {
-  element('hero').hidden = true
-  cabinet.hidden = false
-  window.scrollTo(0, 0)
-  enableAudio()
-  transition()
-  button.focus({ preventScroll: true })
-  requestAnimationFrame(frame)
 }
 button.onclick = activate
 reset.onclick = () => {
   restart(game)
-  view.clear()
   transition()
-  button.focus({ preventScroll: true })
 }
-sound.onclick = () => {
-  muted = !muted
+options.forEach((option, index) => {
+  option.onclick = () => {
+    chooseUpgrade(game, index)
+    transition()
+  }
+})
+// Pointer toggles should return Space to the field. Keep keyboard focus for Tab users.
+function restoreField(event: MouseEvent) {
+  if (event.detail && steerable()) canvas.focus({ preventScroll: true })
+}
+sound.onclick = event => {
+  restoreField(event)
+  const muted = sound.getAttribute('aria-pressed') !== 'true'
   sound.setAttribute('aria-pressed', String(muted))
   sound.querySelector('use')!.setAttribute('href', '/icons/controls.svg#' + (muted ? 'muted' : 'sound'))
-  enableAudio()
+  enableAudio(muted)
 }
-effects.onclick = () => {
+effects.onclick = event => {
+  restoreField(event)
   reduced = !reduced
+  effects.setAttribute('aria-pressed', String(reduced))
   view.clear()
-  refresh()
+  view.draw(game)
 }
 
 function suspend() {
-  if (cabinet.hidden || game.paused) return
+  release()
+  if (game.paused || game.phase !== 'playing') return
   pause(game)
-  if (game.paused) {
-    transition()
-    button.focus({ preventScroll: true })
-  }
+  transition()
+}
+element('help').onclick = () => {
+  suspend()
+  manual.showModal()
+}
+manual.onclose = () => {
+  previous = performance.now()
+  const control = game.phase === 'upgrade' ? options[0] : button
+  control.focus({ preventScroll: true })
 }
 window.addEventListener('blur', suspend)
 document.addEventListener('visibilitychange', () => { if (document.hidden) suspend() })
 
+function steerable() {
+  return !manual.open && !game.paused && (game.phase === 'playing' || game.phase === 'ready')
+}
+
 function key(event: KeyboardEvent) {
   const down = event.type === 'keydown'
-  if (cabinet.hidden || (down && (event.altKey || event.ctrlKey || event.metaKey))) return
-  if (event.code === 'Space') {
-    if (event.target === reset || event.target === sound || event.target === effects || event.target instanceof HTMLAnchorElement) return
+  const code = event.code
+  if (manual.open || (down && (event.altKey || event.ctrlKey || event.metaKey))) return
+  if (code === 'Escape' && down) suspend()
+  if (['Space','Enter','NumpadEnter'].includes(code)) {
+    if (down && event.repeat) event.preventDefault()
+    if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement) return
     event.preventDefault()
     if (down && !event.repeat) activate()
     return
   }
-  if (event.code === 'Escape' && down) suspend()
-  if (game.paused || game.phase === 'won' || game.phase === 'lost') return
-  const direction = ['ArrowLeft', 'KeyA'].includes(event.code) ? 'left' :
-    ['ArrowRight', 'KeyD'].includes(event.code) ? 'right' : undefined
-  if (!direction) return
+  if (game.phase === 'upgrade' && down && !event.repeat && /^[123]$/.test(event.key)) {
+    options[Number(event.key) - 1].click()
+    return
+  }
+  if (!steerable() || !['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(code)) return
   event.preventDefault()
-  if (!event.repeat) game[direction] = down
+  if (event.repeat) return
+  if (down) held.add(code)
+  else held.delete(code)
+  game.left = held.has('ArrowLeft') || held.has('KeyA')
+  game.right = held.has('ArrowRight') || held.has('KeyD')
 }
 window.addEventListener('keydown', key)
 window.addEventListener('keyup', key)
 
-function aim(event: PointerEvent) {
-  if (game.paused || game.phase === 'won' || game.phase === 'lost') return
-  if (event.pointerType !== 'mouse' && pointer !== event.pointerId) return
+function point(event: PointerEvent) {
+  if (!steerable() || held.size) return
   const box = canvas.getBoundingClientRect()
-  const x = event.clientX - box.left - box.width / 2
-  const y = event.clientY - box.top - box.height / 2
-  if (Math.hypot(x, y) > box.width * .1) game.shield = Math.atan2(y, x)
+  aim(game, (event.clientX - box.left) * width / box.width)
 }
-canvas.onpointerdown = event => {
-  if (!event.isPrimary) return
+field.onpointerdown = event => {
+  if (!steerable() || !event.isPrimary || event.button !== 0) return
   pointer = event.pointerId
-  if (event.pointerType === 'mouse') canvas.setPointerCapture(pointer)
-  aim(event)
+  field.setPointerCapture(pointer)
+  canvas.focus({ preventScroll: true })
+  point(event)
 }
-canvas.onpointermove = aim
-canvas.onpointerup = canvas.onpointercancel = event => {
+field.onpointermove = event => {
+  const hover = pointer === undefined && event.pointerType === 'mouse' && event.movementX !== 0
+  if (pointer === event.pointerId || (game.phase === 'playing' && hover)) point(event)
+}
+field.onlostpointercapture = field.onpointercancel = field.onpointerup = event => {
   if (pointer === event.pointerId) pointer = undefined
 }
 
-new ResizeObserver(() => view.draw(game)).observe(canvas)
-
 function frame(now: number) {
   requestAnimationFrame(frame)
-  if (game.paused) return
+  if (!steerable()) return
   accumulator += Math.max(0, Math.min(.1, (now - previous) / 1000))
   previous = now
   while (accumulator >= step) {
     accumulator -= step
-    const wasMiss = game.missTicks > 0
-    const wide = game.wide, slow = game.slow
+    const phase = game.phase
     const cues = tick(game)
     if (!reduced) view.update(game, cues, step)
     for (const cue of cues) tone(cue)
-    if (cues.length || (wasMiss && !game.missTicks)) {
-      refresh()
-      if (game.phase !== 'playing') {
-        pointer = undefined
-        button.focus({ preventScroll: true })
-      }
-    } else if ((wide !== game.wide && game.wide % 120 === 0) ||
-               (slow !== game.slow && game.slow % 120 === 0)) powers()
+    if (phase !== game.phase) return transition()
   }
+  instruments()
   view.draw(game)
 }
+new ResizeObserver(() => view.draw(game)).observe(canvas)
+transition(false)
+requestAnimationFrame(frame)

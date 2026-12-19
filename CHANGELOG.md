@@ -1,8 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- [M4](https://github.com/Kodade/rebound-reactor/issues/10) replaces the circular game with ten rectangular demolition chambers. Break through machinery, expose cores and dodge boss lasers.
+- Catch falling power-ups, chain explosive hits and choose a run upgrade after each of the first nine stages. Losing the last active ball costs one life.
+- A landscape cabinet places instruments beside the field. Phones get compact readouts and a drag strip below the paddle.
+
 ## 0.1.0 · 2026-12-19
 
-First release. Download `rebound-reactor-v0.1.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and serve it locally as the [README](README.md#play-the-release-build) describes. There is no hosted version.
+First release. Download `rebound-reactor-v0.1.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and serve it locally as the [v0.1.0 README](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/README.md#play-the-release-build) describes. There is no hosted version.
 
 - **Ten-stage run.** Nine escalating target patterns, then a boss with a rotating armor ring and a reverse-moving eye. Three lives, with score and lives carried between stages.
 - **Shield play.** Rotate with the keyboard, mouse or touch. Where the ball meets the shield steers the return. A swept rim check stops fast balls from tunnelling through.

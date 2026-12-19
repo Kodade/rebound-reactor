@@ -1,13 +1,42 @@
-// [start tick after Launch, ticks holding Right], 120 Hz. Release between turns.
-export const route = [
-  [[120, 80], [360, 80]],
-  [[115, 80], [343, 78]],
-  [[112, 87], [334, 105]],
-  [[109, 76], [326, 67]],
-  [[0, 4], [107, 97], [339, 96]],
-  [[104, 78], [310, 73]],
-  [[0, 2], [102, 82], [314, 65]],
-  [[0, 4], [100, 100], [316, 101], [539, 83]],
-  [[0, 1], [98, 84], [294, 83]],
-  [[0, 6], [96, 102], [307, 83], [504, 67], [668, 78], [837, 105]],
-]
+import assert from 'node:assert/strict'
+import { action, ballRadius, chamber, chooseUpgrade, tick, upgrades } from '../src/game/chamber.ts'
+
+// Track the lowest descending ball. Lead slightly to catch it near paddle center.
+function steer({ balls, paddle, laser }) {
+  const ball = balls.filter(b => b.vy > 0 && b.y <= paddle.y - paddle.h / 2 - ballRadius)
+    .sort((a, b) => b.y - a.y)[0]
+  let x = ball ? ball.x + ball.vx / 120 : paddle.x
+  if (laser?.warning && laser.warning <= 16 && Math.abs(x - laser.x) < 48) {
+    x = laser.x + (laser.x < 400 ? 48 : -48)
+  }
+  return Math.abs(x - paddle.x) < 4 ? 0 : Math.sign(x - paddle.x)
+}
+
+// Record held arrow directions and their durations in simulation ticks.
+// Chrome only gets this input sequence and expected HUD values.
+export function route() {
+  const game = chamber()
+  const stages = []
+  while (game.phase === 'ready' && stages.length < 10) {
+    action(game)
+    const turns = []
+    let dodges = 0
+    for (let t = 0; game.phase === 'playing' && t < 120 * 180; t++) {
+      const direction = steer(game)
+      if (direction !== turns.at(-1)?.[0]) turns.push([direction, 0])
+      turns.at(-1)[1]++
+      game.left = direction < 0
+      game.right = direction > 0
+      if (tick(game).some(cue => cue.kind === 'laser')) dodges++
+    }
+    const { stage, score, ticks, choices } = game
+    assert.equal(game.phase, stage === 10 ? 'won' : 'upgrade', 'stage ' + stage + ' tick ' + ticks)
+    assert.equal(game.lives, 3 + game.upgrades.filter(key => key === 'repair').length)
+    const pick = ['twin', 'drill', 'fuse', 'rail', 'drive', 'repair', 'coolant'].find(key => choices.includes(key))
+    const index = choices.indexOf(pick)
+    stages.push({ lives: game.lives, stage, score, ticks, turns, dodges, index, label: upgrades[pick]?.label })
+    if (pick) chooseUpgrade(game, index)
+  }
+  assert.equal(game.phase, 'won')
+  return stages
+}

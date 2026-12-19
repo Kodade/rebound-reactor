@@ -1,165 +1,57 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { action, restart, chamber, pause, rim, step, tick } from '../src/game/chamber.ts'
+import { action, aim, chamber, tick } from '../src/game/chamber.ts'
 
-function advance(game, ticks) {
-  return Array.from({ length: ticks }, () => tick(game)).flat()
-}
-
-function bank(ticks) {
+test('a destroyed carrier drops a falling capsule that must reach the paddle', () => {
   const g = chamber()
   action(g)
-  g.right = true
-  advance(g, ticks)
-  g.right = false
-  advance(g, 320 - ticks)
-  return g
-}
-
-test('clockwise tap collects all three, keeps combo on first loss and resets on second', () => {
-  const g = bank(16)
-  assert.ok(g.pickups.every(p => !p.active))
-  assert.equal(g.balls.length, 2)
-  assert.ok(g.wide > g.slow && g.slow > 0)
-  assert.equal(g.score, 100)
-  pause(g)
-  const frozen = structuredClone(g)
-  advance(g, 1200)
-  assert.deepEqual(g, frozen)
-  action(g)
-  advance(g, 130)
-  assert.equal(g.balls.length, 1)
-  assert.equal(g.phase, 'playing')
-  assert.equal(g.lives, 2)
-  assert.equal(g.combo, 2)
-  assert.equal(g.score, 300)
-  advance(g, 150)
-  assert.equal(g.phase, 'ready')
-  assert.equal(g.lives, 1)
-  assert.equal(g.combo, 0)
-  assert.ok(g.missTicks > 0)
-  const ready = structuredClone(g)
-  advance(g, 600)
-  assert.deepEqual(g, ready)
-  action(g)
-  assert.equal(g.missTicks, 0)
-  advance(g, 600)
-  assert.equal(g.phase, 'won')
-  assert.equal(g.score, 400)
-  assert.equal(g.slow, 0)
-  assert.ok(g.wide > 0)
-  action(g)
-  assert.equal(g.stage, 2)
-  assert.equal(g.score, 400)
-  assert.equal(g.lives, 1)
+  const carrier = g.bricks.at(-2)
+  const { x, y, drop } = carrier
+  g.balls = [{ x, y: y + 26, vx: 0, vy: -180 }]
+  tick(g)
+  assert.equal(g.pickups[0].kind, drop)
+  assert.ok(g.pickups[0].y > y)
   assert.equal(g.wide, 0)
-  restart(g)
-  assert.deepEqual(g, chamber())
+  aim(g, x)
+  for (let i = 0; i < 250 && !g.wide; i++) tick(g)
+  assert.equal(g.wide, 1200)
+  assert.equal(g.paddle.w, 208)
+  assert.deepEqual(g.pickups, [])
 })
 
-test('two left turns save both split balls and clear with a full combo', () => {
+test('slow applies equally to split balls, wide expires after its final extended catch', () => {
   const g = chamber()
   action(g)
-  g.right = true
-  advance(g, 16)
-  g.right = false
-  advance(g, 252 - 16)
-  g.left = true
-  advance(g, 94)
-  g.left = false
+  g.pickups = ['wide', 'slow', 'split'].map(kind => ({ kind, x: 400, y: 575 }))
+  assert.deepEqual(tick(g).map(c => c.pickup), ['wide', 'slow', 'split'])
   assert.equal(g.balls.length, 2)
-  const first = advance(g, 462 - (252 + 94))
-  assert.equal(first.filter(c => c.kind === 'return').length, 1)
-  g.left = true
-  advance(g, 54)
-  g.left = false
-  const second = advance(g, 240)
-  assert.equal(second.filter(c => c.kind === 'return').length, 1)
-  assert.equal(g.phase, 'won')
-  assert.equal(g.balls.length, 2)
-  assert.equal(g.score, 600)
-  assert.equal(g.combo, 3)
-  assert.equal(g.lives, 3)
-})
-
-test('shallower bank takes both timers without splitting', () => {
-  const g = bank(14)
-  assert.ok(g.wide && g.slow && g.pickups[2].active)
-  assert.equal(g.balls.length, 1)
-})
-
-test('slow affects both balls equally and expires independently of wide', () => {
-  const g = bank(16)
   const before = structuredClone(g.balls)
   tick(g)
-  g.balls.forEach((b, i) => {
-    assert.ok(Math.abs(b.x - before[i].x - b.vx * step * .65) < 1e-9)
+  g.balls.forEach(({x, y}, i) => {
+    assert.ok(Math.abs(Math.hypot(x - before[i].x, y - before[i].y) - 410 * .7 / 120) < 1e-8)
   })
-  const b = { x: 0, y: 0, vx: 1, vy: 0 }
-  g.balls = [b]
-  advance(g, g.slow - 1)
-  assert.equal(g.slow, 1)
-  tick(g)
-  assert.equal(g.slow, 0)
-  assert.ok(g.wide > 0)
-  const x = b.x
-  tick(g)
-  assert.ok(Math.abs(b.x - x - step) < 1e-9)
-  advance(g, g.wide)
-  assert.equal(g.wide, 0)
-})
-
-const escape = () => ({ x: rim - 1, y: 0, vx: 205, vy: 0 })
-
-test('wide catches on its last tick, then the same wrapped contact misses', () => {
-  const g = chamber()
-  action(g)
   g.wide = 1
-  g.shield = 2 * Math.PI - .65
-  g.balls = [escape()]
+  g.balls[0] = { x: 501, y: 577, vx: 0, vy: 400 }
   assert.equal(tick(g)[0].kind, 'return')
-  g.balls = [escape()]
-  assert.equal(tick(g)[0].kind, 'miss')
+  assert.equal(g.paddle.w, 144)
+  assert.equal(g.slow, 838)
+  g.balls[0] = { x: 501, y: 577, vx: 0, vy: 400 }
+  assert.deepEqual(tick(g), [])
+  assert.ok(g.balls[0].vy > 0)
 })
 
-test('two simultaneous escapes charge once each, stopping at zero', () => {
-  for (const lives of [1, 2, 3]) {
-    const g = bank(16)
-    g.lives = lives
-    g.balls = [escape(), escape()]
-    assert.equal(tick(g).length, Math.min(lives, 2))
-    assert.equal(g.lives, Math.max(0, lives - 2))
-    assert.equal(g.phase, lives === 3 ? 'ready' : 'lost')
-    assert.equal(g.combo, 0)
-    if (!g.lives) {
-      action(g)
-      assert.deepEqual(g, chamber())
-    }
-  }
-})
-
-test('launch order breaks ties between last target and last life', () => {
-  for (const win of [true, false]) {
-    const g = bank(16)
-    advance(g, 80)
-    g.lives = 1
-    const hit = { x: -100, y: 58, vx: 100, vy: 0 }
-    g.balls = win ? [hit, escape()] : [escape(), hit]
-    assert.equal(tick(g).length, 1)
-    assert.equal(g.phase, win ? 'won' : 'lost')
-    assert.equal(g.score, win ? 600 : 300)
-  }
-})
-
-test('a fast sweep through the split ring spawns only once and defers movement', () => {
+test('missed capsules expire and split balls cost one life only when the last leaves', () => {
   const g = chamber()
   action(g)
-  g.balls = [{ x: 40, y: -62, vx: 14400, vy: 0 }]
-  assert.deepEqual(tick(g).map(c => c.kind), ['pickup'])
-  assert.equal(g.balls.length, 2)
-  assert.equal(g.balls[1].x, 91)
-  assert.equal(g.balls[1].y, -62)
+  g.pickups = [{ kind: 'slow', x: 100, y: 654 }]
+  const lost = { x: 200, y: 648, vx: 0, vy: 400 }
+  g.balls.push({ ...lost })
   tick(g)
+  assert.equal(g.lives, 3)
   assert.equal(g.balls.length, 1)
+  assert.equal(g.pickups.length + g.slow, 0)
+  g.balls = [{ ...lost }, { ...lost }]
+  assert.equal(tick(g).length, 1)
   assert.equal(g.lives, 2)
+  assert.equal(g.phase, 'ready')
 })

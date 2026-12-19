@@ -1,239 +1,276 @@
-import { angleDelta } from './geometry.ts'
+import { hardware, obstacleHit, deflect } from './hardware.ts'
+import { sweep } from './geometry.ts'
+import { coreOffset, machine, travelX } from './machines.ts'
+import {
+  ballRadius, finalStage, height, pickupRadius, step, upgrades, width,
+  type Ball, type Brick, type Cue, type Game, type Point, type Upgrade,
+} from './model.ts'
+export * from './model.ts'
 
-export const step = 1 / 120
-export const rim = 232
-const halfSpan = 0.48
-export const pickupRadius = 20
-export const ballRadius = 9
-export const targetRadius = 21
-export const finalStage = 10
-const bottom = Math.PI / 2
-const serveAngle = bottom - 0.24
+const level = (g: Game, key: Upgrade) => g.upgrades.filter(k => k === key).length
+const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x))
+const contactY = (g: Game) => g.paddle.y - g.paddle.h / 2 - ballRadius
 
-export type Point = { x: number, y: number }
-type Phase = 'ready' | 'playing' | 'won' | 'lost'
-type Pickup = Point & { kind: 'wide' | 'slow' | 'split', active: boolean }
-export type Ball = Point & { vx: number, vy: number }
-export type Cue = Point & { kind: 'return' | 'target' | 'miss' | 'pickup', combo: number }
-
-function serve(stage: number): Ball {
-  return { x: 0, y: 52, vx: 0, vy: 205 + (stage - 1) * 6 }
+function launch(g: Game, direction: number): Ball {
+  const speed = (410 + 17 * (g.stage - 1)) * .9 ** level(g, 'coolant')
+  return { x: g.paddle.x, y: contactY(g), vx: direction * speed * .24, vy: -speed * Math.sqrt(1 - .24 ** 2) }
 }
 
-export function polar(angle: number, radius: number): Point {
-  return { x: radius * Math.cos(angle), y: radius * Math.sin(angle) }
+export function chamber(stage = 1): Game {
+  const game: Game = {
+    ...machine(stage), stage, phase: 'ready', paused: false, left: false, right: false,
+    lives: 3, score: 0, combo: 0, ticks: 0, wide: 0, slow: 0, missTicks: 0,
+    paddle: { x: width / 2, y: 596, w: 144, h: 18 },
+    balls: [], pickups: [], laser: null, upgrades: [], choices: [],
+  }
+  game.balls = [launch(game, 1)]
+  return game
 }
 
-// Angles run clockwise from three o'clock. Alternate rings on the later stages.
-function layout(stage: number) {
-  const ring = (count: number, radius: number, start = 0) =>
-    Array.from({ length: count }, (_, i) => polar(start + i * 2 * Math.PI / count, radius))
-  const patterns = [
-    ring(3, rim / 2, bottom + Math.PI / 3),
-    ring(4, 129, Math.PI / 4),
-    [...ring(2, 138), ...ring(2, 82, 1)],
-    ring(5, 137, -bottom),
-    [...ring(3, 84, -bottom), ...ring(3, 140, bottom + .42)],
-    ring(6, 136),
-    [...ring(5, 140, -bottom), ...ring(2, 80)],
-    [...ring(4, 80, .55), ...ring(4, 140, Math.PI / 4)],
-    [...ring(6, 140), ...ring(3, 80, -bottom)],
-    ring(6, 126),
-  ]
-  return patterns[stage - 1].map(p => ({ ...p, active: true }))
+export function aim(g: Game, x: number) {
+  if (g.paused || !['ready', 'playing'].includes(g.phase) || !Number.isFinite(x)) return
+  const half = g.paddle.w / 2
+  g.paddle.x = clamp(x, half, width - half)
+  if (g.phase === 'ready') g.balls[0].x = g.paddle.x
 }
 
-export function chamber(stage = 1) {
-  return {
-    stage,
-    rotation: 0,
-    phase: 'ready' as Phase,
-    paused: false,
-    lives: 3,
-    score: 0,
-    shield: serveAngle,
-    left: false,
-    right: false,
-    balls: [serve(stage)],
-    combo: 0,
-    wide: 0,
-    slow: 0,
-    missTicks: 0,
-    pickups: (stage === 1 ? [
-      { kind: 'wide', x: 46, y: 152, active: true },
-      { kind: 'slow', x: 94, y: -4, active: true },
-      { kind: 'split', x: 120, y: -62, active: true },
-    ] : [
-      { kind: 'wide', ...polar(-2.4, 194), active: true },
-      { kind: 'slow', ...polar(-.8, 194), active: true },
-      { kind: 'split', ...polar(0, 194), active: true },
-    ]) as Pickup[],
-    targets: layout(stage),
+function resize(g: Game) {
+  g.paddle.w = 144 + 24 * level(g, 'rail') + (g.wide ? 64 : 0)
+  aim(g, g.paddle.x)
+}
+
+export function pause(g: Game) {
+  if (g.phase === 'ready' || g.phase === 'playing') g.paused = true
+  g.left = g.right = false
+}
+
+export function restart(g: Game) {
+  Object.assign(g, chamber())
+}
+
+export function action(g: Game) {
+  if (g.paused) g.paused = false
+  else if (g.phase === 'playing') pause(g)
+  else if (g.phase === 'ready') {
+    g.phase = 'playing'
+    g.missTicks = 0
+    if (level(g, 'twin')) g.balls.push(launch(g, -1))
+  } else if (g.phase !== 'upgrade') restart(g)
+}
+
+export function chooseUpgrade(g: Game, index: number) {
+  const key = g.choices[index]
+  if (g.phase !== 'upgrade' || !Number.isInteger(index) || !key) return
+  Object.assign(g, chamber(g.stage + 1), {
+    lives: g.lives + Number(key === 'repair'), score: g.score, upgrades: [...g.upgrades, key],
+  })
+  resize(g)
+  g.balls = [launch(g, 1)]
+}
+
+function complete(g: Game) {
+  g.phase = g.stage === finalStage ? 'won' : 'upgrade'
+  g.left = g.right = false
+  g.laser = null
+  if (g.phase === 'won') return
+  const caps = { rail: 3, drive: 2, drill: 2, twin: 1, fuse: 2, repair: 9, coolant: 2 }
+  const pool = (Object.keys(upgrades) as Upgrade[]).filter(key => level(g, key) < caps[key])
+  // Reproducible draft, with score and prior picks varying the offers across runs.
+  for (let i = 0; i < 3; i++) {
+    const index = (g.stage * 17 + Math.floor(g.score / 50) + i * 5) % pool.length
+    g.choices.push(...pool.splice(index, 1))
   }
 }
-export type Game = ReturnType<typeof chamber>
 
-export function pause(game: Game) {
-  if (game.phase === 'playing' || game.phase === 'ready') game.paused = true
-  game.left = game.right = false
+function cue(g: Game, kind: Cue['kind'], { x, y }: Point): Cue {
+  return { kind, x, y, combo: g.combo }
 }
 
-export function restart(game: Game) {
-  Object.assign(game, chamber())
-}
-
-export function action(game: Game) {
-  if (game.paused) game.paused = false
-  else if (game.phase === 'ready') {
-    game.missTicks = 0
-    game.phase = 'playing'
-  } else if (game.phase === 'playing') pause(game)
-  else if (game.phase === 'won' && game.stage < finalStage) {
-    Object.assign(game, chamber(game.stage + 1), { score: game.score, lives: game.lives })
-  } else restart(game)
-}
-
-export function shieldSpan(game: Game) {
-  return game.wide ? halfSpan * 1.6 : halfSpan
-}
-
-// Earliest contact along this finite segment, including an initial overlap.
-function entry(b: Ball, dx: number, dy: number, p: Point, radius: number) {
-  const x = p.x - b.x, y = p.y - b.y
-  const c = x*x + y*y - radius*radius
-  if (c <= 0) return 0
-  const dot = x*dx + y*dy
-  const length2 = dx*dx + dy*dy
-  if (dot <= 0) return Infinity
-  const discriminant = dot*dot - length2*c
-  return discriminant < 0 ? Infinity : (dot - Math.sqrt(discriminant)) / length2
-}
-
-type Orbit = { start: number, turn: number, eyeFrom: number }
-
-function bossPosition(index: number, angle: number) {
-  return index === 6 ? polar(-angle, 80) : polar(angle + index * Math.PI / 3, 126)
-}
-
-// Sweep relative to the target's chord over just this part of the tick.
-function bossEntry(b: Ball, dx: number, dy: number, index: number,
-                   orbit: Orbit, start: number, duration: number) {
-  // A second ball cannot hit the eye before the last plate breaks.
-  const from = index === 6 ? Math.max(start, orbit.eyeFrom) : start
-  const end = start + duration
-  if (from > end || !duration) return Infinity
-  const skip = (from - start) / duration
-  const a = bossPosition(index, orbit.start + orbit.turn * from)
-  const z = bossPosition(index, orbit.start + orbit.turn * end)
-  const ball = { ...b, x: b.x + dx * skip, y: b.y + dy * skip }
-  const t = entry(ball, dx * (1 - skip) - (z.x - a.x), dy * (1 - skip) - (z.y - a.y),
-    a, ballRadius + targetRadius)
-  return t <= 1 ? skip + t * (1 - skip) : Infinity
-}
-
-function collect(game: Game, b: Ball, dx: number, dy: number, cues: Cue[],
-                 orbit: Orbit, start: number, duration: number) {
-  const hits = [...game.targets, ...game.pickups].map((p, index) => {
-    if (!p.active) return { p, t: Infinity }
-    if ('kind' in p) return { p, t: entry(b, dx, dy, p, ballRadius + pickupRadius) }
-    const t = game.stage === finalStage
-      ? bossEntry(b, dx, dy, index, orbit, start, duration)
-      : entry(b, dx, dy, p, ballRadius + targetRadius)
-    return { p, t }
-  }).filter(hit => hit.t <= 1).sort((a, b) => a.t - b.t)
-  for (const { p, t } of hits) {
-    p.active = false
-    if ('kind' in p) {
-      if (p.kind === 'wide') game.wide = 8 * 120
-      if (p.kind === 'slow') game.slow = 5 * 120
-      if (p.kind === 'split') {
-        const v = polar(Math.atan2(b.vy, b.vx) - 1.38, Math.hypot(b.vx, b.vy))
-        game.balls.push({ x: b.x + t*dx, y: b.y + t*dy, vx: v.x, vy: v.y })
-      }
-      cues.push({ kind: 'pickup', x: p.x, y: p.y, combo: game.combo })
-    } else {
-      game.score += 100 * ++game.combo
-      cues.push({ kind: 'target', x: p.x, y: p.y, combo: game.combo })
-      if (game.targets.every(target => !target.active)) {
-        if (game.stage === finalStage && game.targets.length === 6) {
-          orbit.eyeFrom = start + t * duration
-          game.targets.push({ ...bossPosition(6, game.rotation), active: true })
-        } else {
-          game.phase = 'won'
-          game.left = game.right = false
-        }
-        return
-      }
+function damage(g: Game, brick: Brick, amount: number, cues: Cue[]) {
+  if (brick.hp <= 0) return
+  brick.hp -= amount
+  g.score += 50 * ++g.combo
+  cues.push(cue(g, 'target', brick))
+  if (brick.hp > 0) return
+  g.remaining = Math.max(0, g.remaining - 1)
+  if (brick.drop) g.pickups.push({ x: brick.x, y: brick.y, kind: brick.drop })
+  if (brick.kind === 'explosive') {
+    cues.push(cue(g, 'blast', brick))
+    const radius = 77 + 40 * level(g, 'fuse')
+    for (const other of g.bricks) {
+      if (Math.hypot(other.x - brick.x, other.y - brick.y) <= radius) damage(g, other, 1, cues)
     }
   }
 }
 
-function move(game: Game, b: Ball, travel: number, cues: Cue[], orbit: Orbit) {
-  let remaining = travel
-  while (remaining > 0) {
-    const dx = b.vx * remaining, dy = b.vy * remaining
-    const crosses = Math.hypot(b.x + dx, b.y + dy) >= rim
-    let t = 1
-    if (crosses) {
-      // Positive root of |position + t * displacement|² = rim².
-      const dot = b.x * dx + b.y * dy
-      const length2 = dx * dx + dy * dy
-      const inside = Math.max(0, rim * rim - b.x * b.x - b.y * b.y)
-      t = (Math.sqrt(dot * dot + length2 * inside) - dot) / length2
+function strike(g: Game, brick: Brick | null, cues: Cue[]) {
+  const power = 1 + level(g, 'drill')
+  if (!brick) {
+    g.core.hp = Math.max(0, g.core.hp - power)
+    g.score += 200 * ++g.combo
+    cues.push(cue(g, 'core', g.core))
+    if (!g.core.hp) complete(g)
+    return
+  }
+  damage(g, brick, power, cues)
+  g.bricks = g.bricks.filter(b => b.hp > 0)
+  if (!g.remaining) {
+    g.bricks = []
+    g.core.exposed = true
+    cues.push(cue(g, 'expose', g.core))
+  }
+}
+
+function rebound(g: Game, b: Ball) {
+  const offset = clamp((b.x - g.paddle.x) / (g.paddle.w / 2), -1, 1)
+  const speed = Math.hypot(b.vx, b.vy)
+  // Center catches steer out of cleared lanes. Shoulder catches give full control.
+  let angle = offset * 1.07 + .13 * b.vx / speed
+  if (Math.abs(offset) < .12) {
+    const target = g.bricks.reduce<Point>((best, box) =>
+      Math.abs(box.x - b.x) < Math.abs(best.x - b.x) ? box : best,
+      g.bricks[0] ?? g.core)
+    // Lead a moving core on center catches. Shoulder banks stay manual.
+    const flight = Math.hypot(target.x - b.x, b.y - target.y) / (speed * step * (g.slow ? .7 : 1))
+    const lead = g.core.exposed
+      ? width / 2 + coreOffset(g, g.ticks + flight)
+      : target.x
+    const assist = Math.atan2(lead - b.x, b.y - target.y)
+    angle = clamp(assist + angle * .3, -1, 1)
+  }
+  if (Math.abs(angle) < .06) angle = b.x < width / 2 ? .06 : -.06
+  b.vx = speed * Math.sin(angle)
+  b.vy = -speed * Math.cos(angle)
+}
+
+function move(g: Game, b: Ball, cues: Cue[], coreLive: boolean, prev: ReturnType<typeof hardware>, next: ReturnType<typeof hardware>) {
+  const travel = step * (g.slow ? .7 : 1)
+  let left = 1
+  // Resolve nearest contacts in order, including the residual path after a bank.
+  for (let count = 0; left > 0 && count < 8 && g.phase === 'playing'; count++) {
+    const dx = b.vx * travel * left, dy = b.vy * travel * left
+    const wall = dx ? ((dx > 0 ? width - ballRadius : ballRadius) - b.x) / dx : Infinity
+    const ceiling = dy < 0 ? (ballRadius - b.y) / dy : Infinity
+    const paddle = dy > 0 ? (contactY(g) - b.y) / dy : Infinity
+    const caught = paddle >= 0 && paddle <= 1 &&
+      Math.abs(b.x + dx * paddle - g.paddle.x) <= g.paddle.w / 2 + ballRadius
+    let t = Math.min(1, wall, ceiling, caught ? paddle : Infinity)
+    let hit: Brick | null | undefined
+    let sideSpeed: number | undefined
+    for (const box of coreLive ? [g.core] : g.bricks) {
+      const motion = travelX(g, box.y)
+      const contact = sweep(b, dx - motion * left, dy, { ...box, x: box.x + motion * (1 - left) })
+      if (contact && contact.t <= t) {
+        t = contact.t
+        sideSpeed = contact.side ? motion / travel : undefined
+        hit = 'kind' in box ? box : null
+      }
     }
-    collect(game, b, dx * t, dy * t, cues, orbit, 1 - remaining / travel, t * remaining / travel)
+    const obstacle = obstacleHit(b, dx, dy, left, prev, next)
+    if (obstacle && obstacle.t < t) t = obstacle.t
     b.x += dx * t
     b.y += dy * t
-    if (!crosses || game.phase === 'won') break
-
-    const contact = Math.atan2(b.y, b.x)
-    const offset = angleDelta(contact, game.shield)
-    if (Math.abs(offset) > shieldSpan(game)) {
-      cues.push({ kind: 'miss', x: b.x, y: b.y, combo: game.combo })
-      game.lives--
-      game.missTicks = 120
-      game.balls.splice(game.balls.indexOf(b), 1)
-      if (!game.lives || !game.balls.length) {
-        game.combo = 0
-        game.phase = game.lives ? 'ready' : 'lost'
-        game.balls = game.lives ? [serve(game.stage)] : []
-        game.shield = serveAngle
-        game.left = game.right = false
+    left *= 1 - t
+    if (obstacle?.t === t) {
+      deflect(b, obstacle, travel)
+      cues.push(cue(g, 'return', b))
+    } else if (hit !== undefined) {
+      if (sideSpeed === undefined) b.vy *= -1
+      else {
+        // Separate even when a moving face overtakes a slow ball.
+        const speed = Math.hypot(b.vx, b.vy)
+        const direction = Math.sign(sideSpeed - b.vx)
+        const kick = Math.max(Math.abs(b.vx), direction * sideSpeed + 1)
+        b.vx = direction * Math.min(speed, kick)
+        b.vy = Math.sign(b.vy) * Math.sqrt(Math.max(0, speed ** 2 - b.vx ** 2))
       }
-      break
+      strike(g, hit, cues)
+    } else {
+      if (caught && t === paddle) {
+        rebound(g, b)
+        cues.push(cue(g, 'return', b))
+      }
+      if (t === wall) b.vx = Math.abs(b.vx) * (dx > 0 ? -1 : 1)
+      if (t === ceiling) b.vy *= -1
     }
-    cues.push({ kind: 'return', x: b.x, y: b.y, combo: game.combo })
-    // A centered catch goes through the core. Edge catches cut across the rim.
-    const direction = contact + Math.PI - Math.max(-1, Math.min(1, offset / halfSpan)) * Math.PI / 3
-    const velocity = polar(direction, Math.hypot(b.vx, b.vy))
-    b.vx = velocity.x
-    b.vy = velocity.y
-    remaining *= 1 - t
   }
 }
 
-export function tick(game: Game): Cue[] {
-  const cues: Cue[] = []
-  if (game.paused || game.phase === 'won' || game.phase === 'lost') return cues
-  game.shield += (Number(game.right) - Number(game.left)) * Math.PI * step
-  if (game.phase === 'ready') return cues
+function collect(g: Game, cues: Cue[]) {
+  const p = g.paddle
+  g.pickups = g.pickups.filter(drop => {
+    drop.y += 190 * step
+    const reach = p.w / 2 + pickupRadius + 42 * level(g, 'drive')
+    if (Math.abs(drop.y - p.y) > p.h / 2 + pickupRadius || Math.abs(drop.x - p.x) > reach) {
+      return drop.y < height + pickupRadius
+    }
+    if (drop.kind === 'wide') {
+      g.wide = 1200
+      resize(g)
+    }
+    if (drop.kind === 'slow') g.slow = 840
+    if (drop.kind === 'split' && g.balls.length < 4) {
+      const b = g.balls[0]
+      const speed = Math.hypot(b.vx, b.vy)
+      const angle = (b.vx > 0 ? -1 : 1) * (.26 + .12 * g.balls.length)
+      g.balls.push({ ...b, vx: speed * Math.sin(angle), vy: -speed * Math.cos(angle) })
+    }
+    cues.push({ ...cue(g, 'pickup', drop), pickup: drop.kind })
+    return false
+  })
+}
 
-  // Lock travel time for both balls. Resolve in launch order, split joins next tick.
-  const travel = step * (game.slow ? .65 : 1)
-  const orbit = { start: game.rotation, turn: 0, eyeFrom: 0 }
-  if (game.stage === finalStage) {
-    orbit.turn = travel * (.42 + game.targets.filter(t => !t.active).length * .055)
-    game.rotation += orbit.turn
-    game.targets.forEach((target, i) => {
-      if (target.active) Object.assign(target, bossPosition(i, game.rotation))
-    })
+function attack(g: Game, cues: Cue[]) {
+  if (!g.boss) return false
+  const beam = g.laser
+  if (!beam) {
+    if (g.ticks % (g.stage === 5 ? 900 : 720) === 360) {
+      g.laser = { x: g.paddle.x, w: 42, warning: 180, active: 0 }
+      cues.push(cue(g, 'warning', g.paddle))
+    }
+  } else if (beam.warning) {
+    if (--beam.warning === 0) {
+      beam.active = 24
+      cues.push(cue(g, 'laser', { x: beam.x, y: g.paddle.y }))
+      // One pulse at ignition. Only the paddle hub is vulnerable.
+      return Math.abs(g.paddle.x - beam.x) <= beam.w / 2 + 12
+    }
+  } else if (--beam.active === 0) g.laser = null
+  return false
+}
+
+function miss(g: Game, cues: Cue[]) {
+  cues.push(cue(g, 'miss', g.paddle))
+  g.phase = --g.lives ? 'ready' : 'lost'
+  g.combo = g.wide = g.slow = 0
+  g.missTicks = 120
+  g.left = g.right = false
+  g.laser = null
+  g.pickups = []
+  g.balls = g.lives ? [launch(g, 1)] : []
+  resize(g)
+}
+
+export function tick(g: Game): Cue[] {
+  const cues: Cue[] = []
+  if (g.paused || (g.phase !== 'playing' && g.phase !== 'ready')) return cues
+  const speed = 760 * 1.25 ** level(g, 'drive')
+  aim(g, g.paddle.x + (Number(g.right) - Number(g.left)) * speed * step)
+  if (g.phase === 'ready') return cues
+  g.ticks++
+  // Exposure takes effect next tick for every ball, independent of launch order.
+  const coreLive = g.core.exposed
+  const prev = hardware(g.stage, g.ticks - 1), next = hardware(g.stage, g.ticks)
+  for (const b of g.balls) move(g, b, cues, coreLive, prev, next)
+  for (const box of [...g.bricks, g.core]) box.x += travelX(g, box.y)
+  if (g.phase !== 'playing') return cues
+  g.balls = g.balls.filter(b => b.y < height + ballRadius)
+  if (!g.balls.length || attack(g, cues)) {
+    miss(g, cues)
+    return cues
   }
-  if (game.missTicks) game.missTicks--
-  for (const b of [...game.balls]) {
-    move(game, b, travel, cues, orbit)
-    if (game.phase !== 'playing') break
-  }
-  if (game.wide) game.wide--
-  if (game.slow && travel < step) game.slow--
+  if (g.wide && --g.wide === 0) resize(g)
+  if (g.slow) g.slow--
+  collect(g, cues)
   return cues
 }

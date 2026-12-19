@@ -1,16 +1,13 @@
 # Rebound Reactor · orchestrator handoff
 
-Open this repository as its own project in T3 Code. Select Astra 6.3 in a fresh thread and paste the prompt below.
+Open Kodade/rebound-reactor as its own project in T3 Code. Select Astra 6.3 in a fresh thread and paste the prompt below.
 
 ```text
-Orchestrate Rebound Reactor in Kodade/rebound-reactor. Work only in this checkout.
-Read AGENTS.md, README.md, DESIGN.md, docs/PLAN.md and the current GitHub issues.
-Use the approved artwork and control symbols listed in DESIGN.md. Keep the ball and shield legible during play.
-Verify the branch and run scripts/accept.sh before editing. Install dependencies with npm ci first.
-M3 is playable locally. Read docs/PLAYTEST.md and verify milestone acceptance against current issues before starting the next milestone.
-Preserve the first chamber regression traces and explicit resume on focus loss.
+Orchestrate Rebound Reactor in this checkout. Read AGENTS.md, README.md, DESIGN.md, docs/PLAN.md and GitHub issue #10. M4 replaces the circular game. Use the rectangular demolition rules and current source for acceptance.
 
-Own integration and final verification. Keep independent worker changes in separate worktrees if delegating. Extend automated checks and play the result. Document controls, repeatable test steps, evidence and any unverified behavior. Review the full diff and include the test plan in the milestone PR. Follow the owner's merge workflow. Leave releases and deployments for explicit approval.
+Verify the branch and run npm ci and scripts/accept.sh with Node 24 before editing. Read docs/PLAYTEST.md. Preserve the deterministic ten-stage replay, explicit resume after focus loss, offline play and local Best.
+
+Own integration and final verification. If delegating, keep independent changes in separate worktrees. Extend automated checks and play the result. Record reproducible steps, evidence and unverified behavior. Review the full branch diff and include a test plan in the milestone PR. Follow the owner's merge workflow. Leave releases and deployments for explicit approval.
 ```
 
-[Open issues](https://github.com/Kodade/rebound-reactor/issues) · [Build plan](PLAN.md) · [Acceptance script](../scripts/accept.sh)
+[M4 issue](https://github.com/Kodade/rebound-reactor/issues/10) · [Build plan](PLAN.md) · [Acceptance script](../scripts/accept.sh)

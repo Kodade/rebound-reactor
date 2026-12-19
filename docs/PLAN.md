@@ -1,38 +1,19 @@
 # Rebound Reactor build plan
 
-[Game design](../README.md) · [Milestones](https://github.com/Kodade/rebound-reactor/milestones) · [Contributor guide](../AGENTS.md)
+[M4 · Reactor demolition and run upgrades](https://github.com/Kodade/rebound-reactor/issues/10) replaces the circular game in current source. M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
 
-## Current status
+## M4 acceptance
 
-M3 is playable locally. See the [full run and pickup routes](PLAYTEST.md) for combo scoring, timed effects and split-ball losses.
+| Area | Verify |
+| --- | --- |
+| Demolition | Steer a horizontal paddle through ten distinct stages. Break layered materials, chain explosions, navigate moving machinery and destroy each exposed core. |
+| Bosses | Dodge marked laser attacks on stages 5 and 10. Confirm a direct hit costs one life. |
+| Run | Catch Wide, Slow and Split. Preserve combo while a ball survives. Choose one of three upgrades at each of nine transitions. Retry with a clean loadout. |
+| Cabinet | Check the landscape panels and compact phone layout with keyboard, mouse and touch. Verify help, mute, reduced effects and explicit resume. |
+| Local play | Reload the production build offline. Preserve Best and leave unfamiliar records intact. |
 
-## Delivery order
+## Implementation and review
 
-| ID | Deliverable | Depends on | Done when |
-| --- | --- | --- | --- |
-| M0 | Scaffold and acceptance checks | — | Launch the project and run scripts/accept.sh from a clean checkout. |
-| M1 | First chamber | M0 | Launch, rotate, bank a ball into three targets, lose a life on a miss and restart after win or loss. Test keyboard and touch. |
-| M2 | Combo and pickups | M1 | Demonstrate a combo reset, overlapping timed effects and a multiball loss that consumes the correct number of lives. |
-| M3 | Ten-stage run | M2 | Complete nine escalating patterns and a moving boss. Save a local best, reload offline and verify mute and reduced effects on a phone-sized screen. |
+Keep the 120 Hz simulation independent of the Canvas renderer. Use swept contacts in the 800 × 640 field and test moving surfaces, simultaneous hits and misses. Follow the [project instructions](../AGENTS.md) and [design guide](../DESIGN.md). Bundle runtime assets locally and maintain [credits](../CREDITS.md) and [MIT licensing](../LICENSE).
 
-Use one issue and PR per gameplay milestone. Parallelize independent work inside a milestone after agreeing on shared data and ownership. Update the checklist and README as features become playable.
-
-## Implementation
-
-TypeScript · Vite · Canvas 2D
-
-`index.html` hosts the page. `src/main.ts` owns rendering. Keep rules in `src/game/` with no DOM dependency. Use `tests/` for repeatable input traces.
-
-Keep ball position and velocity, shield angle, active targets and score in a fixed-step simulation. Store angles in radians. Test a swept crossing of the rim so a fast ball cannot tunnel through the shield. Apply one result per crossing.
-
-Save versioned records locally. Verify empty, corrupt and older saves without overwriting recoverable data. Pause safely on lost focus. Use original assets and maintain [credits](../CREDITS.md).
-
-## Acceptance
-
-Run `scripts/accept.sh` in CI and locally. M3 checks the production build, offline worker, control assets, HUD, local records and gameplay traces through the boss. Expand coverage alongside each feature.
-
-**M1 regression cases** — Cover a hit spanning 0°/360°, an uncovered miss, a high-speed return and a retry with no leftover input or combo.
-
-**Playtest** — Left/right or A/D to rotate, pointer or touch to aim around the rim. Space launches a ball. Pause on focus loss and resume explicitly. Try a fresh start, pause and resume, failure and immediate retry. Record what felt controllable, what failed and the precise steps to reproduce it. Check frame pacing on real hardware before expanding visual effects.
-
-Planned browser home — `rebound.kodade.com`. Serve a static build and cache local assets for offline play. Release packaging, public deployment and DNS are separate decisions.
+Run [acceptance](../scripts/accept.sh) locally and in CI. Use the [playtest guide](PLAYTEST.md) to compare the production build with the simulation and record manual observations separately. Review the full diff against issue #10. Hosting and publication are outside M4.
