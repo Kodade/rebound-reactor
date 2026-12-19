@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { action, chamber, pause, rim, step, tick } from '../src/game/chamber.ts'
+import { action, restart, chamber, pause, rim, step, tick } from '../src/game/chamber.ts'
 
 function advance(game, ticks) {
   return Array.from({ length: ticks }, () => tick(game)).flat()
@@ -49,6 +49,11 @@ test('clockwise tap collects all three, keeps combo on first loss and resets on 
   assert.equal(g.slow, 0)
   assert.ok(g.wide > 0)
   action(g)
+  assert.equal(g.stage, 2)
+  assert.equal(g.score, 400)
+  assert.equal(g.lives, 1)
+  assert.equal(g.wide, 0)
+  restart(g)
   assert.deepEqual(g, chamber())
 })
 

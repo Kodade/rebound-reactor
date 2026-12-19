@@ -96,7 +96,6 @@ i.empty { background: transparent; border-color: #537681 }
 canvas { display: block; width: 100%; aspect-ratio: 1; touch-action: none; border-radius: 50% }
 #overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #03101988 }
 h2 { font-size: 1.75rem; line-height: 2rem }
-#overlay h2 { padding: 16px 24px; background: #0b202d; border-block: 2px solid var(--cyan) }
 #controls { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center }
 #controls p { color: var(--mist); text-align: left }
 #controls p.fault { color: #ff7268 }
@@ -133,4 +132,13 @@ a { color: var(--cyan); padding-block: 12px }
 @media (max-width: 400px) {
   #powers { font-size: .9375rem }
   header { grid-template-columns: 1fr auto 1fr }
+}
+#record { letter-spacing: normal; color: var(--heat) }
+#overlay > div { background: #0b202d; border-block: 2px solid var(--cyan); padding: 16px }
+#overlay h2 { font-size: 1.5rem }
+#restart { margin-top: 16px }
+@media (max-width: 520px) {
+  #record { display: block; white-space: nowrap }
+  header { align-items: end; grid-template-columns: 1fr auto 1fr }
+  #combo { font-size: .9375rem }
 }

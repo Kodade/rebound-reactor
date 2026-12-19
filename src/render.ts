@@ -1,5 +1,5 @@
 import { angleDelta } from './game/geometry.ts'
-import { ballRadius, shieldSpan, pickupRadius, type Ball, rim, targetRadius, type Cue, type Game, type Point } from './game/chamber.ts'
+import { finalStage, ballRadius, shieldSpan, pickupRadius, type Ball, rim, targetRadius, type Cue, type Game, type Point } from './game/chamber.ts'
 
 const cyan = '#39f2e1', heat = '#ff9f32', glass = '#031019'
 const circle = Math.PI * 2
@@ -73,10 +73,30 @@ export function renderer(canvas: HTMLCanvasElement) {
     disc(center, 28, heat)
     ctx.shadowBlur = 0
     arc(24, '#ffca75', 2)
+    const boss = game.stage === finalStage
+    if (boss && game.targets.length === 6) {
+      // Each rib vanishes with its plate. Gaps reveal the remaining armor.
+      game.targets.forEach((target, i) => {
+        if (!target.active) return
+        const a = game.rotation + i * circle / 6
+        arc(98, '#744425', 22, a - .46, a + .46)
+        arc(87, heat, 3, a - .4, a + .4)
+        arc(75, '#ad6427', 24, a - .07, a + .07)
+      })
+    }
     for (const target of game.targets) {
       if (!target.active) continue
       ctx.save()
       ctx.translate(target.x, target.y)
+      if (boss && game.targets.length === 7) {
+        disc(center, targetRadius, heat)
+        arc(21, '#ffd296', 3)
+        disc(center, 13, glass)
+        ctx.fillStyle = '#ff7268'
+        ctx.fillRect(-4, -10, 8, 20)
+        ctx.restore()
+        continue
+      }
       ctx.rotate(Math.PI / 4)
       const r = targetRadius * .8
       ctx.beginPath()

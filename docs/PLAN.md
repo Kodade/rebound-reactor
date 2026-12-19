@@ -4,7 +4,7 @@
 
 ## Current status
 
-M2 is playable locally. See the [first chamber and pickup routes](PLAYTEST.md) for combo scoring, timed effects and split-ball losses.
+M3 is playable locally. See the [full run and pickup routes](PLAYTEST.md) for combo scoring, timed effects and split-ball losses.
 
 ## Delivery order
 
@@ -29,7 +29,7 @@ Save versioned records locally. Verify empty, corrupt and older saves without ov
 
 ## Acceptance
 
-Run `scripts/accept.sh` in CI and locally. M2 checks the production build, control assets, HUD and gameplay traces for the first chamber, combos and pickups. Expand coverage alongside each feature.
+Run `scripts/accept.sh` in CI and locally. M3 checks the production build, offline worker, control assets, HUD, local records and gameplay traces through the boss. Expand coverage alongside each feature.
 
 **M1 regression cases** — Cover a hit spanning 0°/360°, an uncovered miss, a high-speed return and a retry with no leftover input or combo.
 
