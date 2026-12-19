@@ -3,11 +3,11 @@
 Open Kodade/rebound-reactor as its own project in T3 Code. Select Astra 6.3 in a fresh thread and paste the prompt below.
 
 ```text
-Orchestrate Rebound Reactor in this checkout. Read AGENTS.md, README.md, DESIGN.md, docs/PLAN.md and GitHub issue #13. M5 on main polishes the ten chambers. Preserve the public v0.2.0 rules, layouts, controls, timing, progression and accessibility.
+Review M6 equipment in this checkout against GitHub issue #16, AGENTS.md, README.md, DESIGN.md and docs/PLAN.md. Main includes progression. The public v0.3.0 build is the Stock reference.
 
-Verify the branch and run npm ci and scripts/accept.sh with Node 24 before editing. Read docs/PLAYTEST.md. Preserve the deterministic ten-stage replay, explicit resume after focus loss, offline play and local Best.
+Verify the branch and run npm ci and scripts/accept.sh with Node 24. Follow docs/PLAYTEST.md at 360 × 800 and 1280 × 720. Replay Stock through both bosses and nine drafts. Check unlocks, pre-serve selection, both new drops, explicit resume, reduced effects, offline persistence and unavailable storage.
 
-Own integration and final verification. If delegating, keep independent changes in separate worktrees. Replay both viewport sizes, check reduced effects, pause and retry, and compare production frame pacing with v0.2.0. Record reproducible steps, evidence and unverified behavior. Review the full branch diff and include a test plan in the milestone PR. Follow the owner's merge workflow. Leave releases and deployments for explicit approval.
+Own integration and final verification. If delegating, keep independent changes in separate worktrees. Record reproducible steps, evidence and unverified behavior. Review the full branch diff and include a test plan in the milestone PR. Follow the owner's merge workflow. Leave releases and deployments for explicit approval.
 ```
 
-[M5 issue](https://github.com/Kodade/rebound-reactor/issues/13) · [Build plan](PLAN.md) · [Acceptance script](../scripts/accept.sh)
+[M6 issue](https://github.com/Kodade/rebound-reactor/issues/16) · [Build plan](PLAN.md) · [Acceptance script](../scripts/accept.sh)

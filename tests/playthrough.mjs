@@ -35,6 +35,27 @@ try {
     const advance = ticks => page.evaluate(n => window.advance(n), ticks)
     const score = async () => Number(await value('score'))
     const heading = () => page.locator('#overlay h2').textContent()
+    const rig = name => page.locator('#rigs button').filter({ hasText: name })
+    // Playwright's locator clicks wait for animation frames on the frozen clock.
+    const tapOrClick = async control => {
+      const rect = await control.boundingBox()
+      const x = rect.x + rect.width / 2
+      const y = rect.y + rect.height / 2
+      if (viewport.width === 360) await page.touchscreen.tap(x, y)
+      else await page.mouse.click(x, y)
+    }
+    const checkLockedRun = async () => {
+      assert.ok(await page.locator('#paddle').isHidden())
+      await page.keyboard.press('p')
+      assert.ok(await page.locator('#picker').isHidden())
+    }
+    await page.keyboard.press('p')
+    assert.equal(await rig('Stock').getAttribute('aria-pressed'), 'true')
+    for (const [name, goal] of [['Barge', /stage 1/i], ['Dart', /Warden/], ['Forge', /Overlord/]]) {
+      assert.ok(await rig(name).isDisabled())
+      assert.match(await rig(name).innerText(), goal)
+    }
+    await page.keyboard.press('Escape')
     await page.locator('#sound').press('Space')
     await page.locator('#effects').press('Enter')
     assert.equal(await value('action'), 'Launch')
@@ -70,10 +91,14 @@ try {
       assert.equal(await value('lives'), String(lives))
       assert.equal(await value('score'), await value('best'))
       assert.equal(await heading(), label ? 'Chamber clear' : 'Plant demolished')
+      const earned = { 1: 'Barge', 5: 'Dart', 10: 'Forge' }[stage]
+      assert.equal(await page.locator('#earned').isVisible(), !!earned)
+      if (earned) assert.match(await value('earned'), new RegExp(earned + ' unlocked'))
       assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth &&
         document.querySelector('#options').getBoundingClientRect().bottom <= innerHeight))
       if (label) {
         await page.keyboard.press(String(index + 1))
+        await checkLockedRun()
         assert.ok((await value('loadout')).includes(label))
         assert.equal(await value('action'), 'Launch')
       }
@@ -125,6 +150,54 @@ try {
     assert.equal(await value('lives'), '3')
     assert.equal(await score(), 0)
     assert.equal(await value('best'), best)
+    // Select after retry, then reload offline with an equipped paddle.
+    if (viewport.width === 360) {
+      await tapOrClick(page.locator('#paddle'))
+      await tapOrClick(rig('Barge'))
+    } else {
+      await page.keyboard.press('p')
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Enter')
+    }
+    assert.equal(await value('loadout'), 'Barge paddle')
+    assert.ok((await page.reload()).fromServiceWorker())
+    assert.equal(await value('loadout'), 'Barge paddle')
+    await page.keyboard.press('p')
+    assert.equal(await rig('Barge').getAttribute('aria-pressed'), 'true')
+    for (const name of ['Barge', 'Dart', 'Forge']) assert.ok(await rig(name).isEnabled())
+    await page.keyboard.press('Escape')
+
+    // From center, park Barge under Net. The saved ball knocks down Pierce.
+    await click('action')
+    await page.keyboard.down('ArrowRight')
+    await advance(20)
+    await page.keyboard.up('ArrowRight')
+    await advance(260)
+    assert.ok(await page.locator('#net').isVisible())
+    assert.equal(await value('net'), '×1')
+    await checkLockedRun()
+    await advance(180)
+    assert.equal(await value('net'), '—')
+    assert.equal(await value('lives'), '3')
+    assert.ok(await page.locator('#pierce').isVisible())
+    assert.equal(await value('pierce'), '6s')
+    await page.keyboard.press('Escape')
+    await click('restart')
+    assert.equal(await value('loadout'), 'Barge paddle')
+    assert.equal(await value('pierce'), '—')
+    for (let lives = 2; lives >= 0; lives--) {
+      await click('action')
+      await advance(600)
+      assert.equal(await value('lives'), String(lives))
+      await checkLockedRun()
+    }
+    assert.equal(await heading(), 'Game over')
+    await click('action')
+    assert.equal(await value('loadout'), 'Barge paddle')
+    await page.keyboard.press('p')
+    await tapOrClick(rig('Stock'))
+    assert.equal(await value('loadout'), 'Stock paddle')
+    for (const id of ['net', 'pierce']) assert.ok(await page.locator('#' + id).isHidden())
     console.log(viewport, 'passed')
     await page.close()
   }

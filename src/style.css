@@ -231,7 +231,6 @@ nav { display: flex; gap: 1em }
   #track { display: block; text-align: center; padding: 1.1em 0; background: repeating-linear-gradient(-55deg,#152934 0 6px,#10232f 6px 12px) }
   #powers { display: flex; justify-content: space-around }
   .kit { min-height: 0 }
-  .kit small { display: inline; margin-right: .6em }
   #loadout { display: inline }
   #options { grid-template-columns: 1fr 48px 1fr; font-size: 1em }
   #effects { grid-column: auto }
@@ -261,7 +260,7 @@ nav { display: flex; gap: 1em }
     #choices strong { display: inline; margin-right: .5em }
   }
 }
-@media (max-aspect-ratio: 6/5) and (max-height: 620px) {
+@media (max-aspect-ratio: 6/5) and ((max-height: 620px) or (width < 360px)) {
   /* Let wrapped choices set the row height instead of overflowing the canvas. */
   #game:has(#choices:not([hidden])) { width: min(100vw - 2 * var(--x), 440px) }
   #field:has(#choices:not([hidden])) {
@@ -277,4 +276,52 @@ nav { display: flex; gap: 1em }
   #overlay h2 { font-size: 1.4em }
   #choices button { min-height: 48px; padding: .25em .6em }
   #choices strong { display: inline; margin-right: .5em }
+}
+
+#paddle { width: 100%; color: var(--light) }
+#paddle:not([hidden]) + small { display: none }
+#powers svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: -.14em;
+  margin-right: .25em;
+  fill: none;
+  stroke: #ff8242;
+  stroke-width: 1.7;
+}
+#powers div:has(#net) svg { stroke: #9df858 }
+#earned { color: var(--heat); font-weight: 750 }
+#picker { width: min(94vw, 30rem); padding: clamp(.85rem, 4vw, 1.5rem) }
+#picker h2 { font-size: clamp(1.1rem, 5vw, 1.5rem) }
+#picker p { margin-top: .45em; font-size: .9em; color: var(--mist) }
+#rigs { clear: both; display: grid; gap: .6em; padding-block: 1em .35em }
+#rigs button {
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  text-align: left;
+  padding: .7em;
+  gap: 1em;
+  font-size: .9rem;
+  font-weight: 500;
+}
+#rigs svg { width: 100%; height: auto }
+#rigs strong { display: block; font-size: 1.15em }
+#rigs em { display: block; font-size: .91em; font-weight: 750; font-style: normal; margin-top: .3em }
+#rigs :disabled { background: var(--glass); color: var(--mist); cursor: default; filter: none }
+#rigs :disabled strong { color: white }
+#rigs :disabled svg { opacity: .65 }
+#rigs [aria-pressed=true] { border-color: var(--light); background: #0a363d; color: white }
+#rigs [aria-pressed=true] em { color: var(--light) }
+@media (max-aspect-ratio: 6/5) {
+  .kit { min-height: calc(40px + 1em + 2px); display: flex; align-items: center; justify-content: space-between; gap: .5em }
+  #paddle { order: 1; width: auto; min-height: 40px; padding-inline: 1em }
+  #powers div { gap: .25em }
+  #powers:has(div:nth-of-type(5):not([hidden])) div { flex-direction: column }
+}
+@media (aspect-ratio > 6/5) {
+  #powers div { margin-top: .3em }
+  @container (width < 850px) {
+    #powers div { margin-top: 0 }
+    #paddle { min-height: 30px; margin-bottom: .4em }
+  }
 }

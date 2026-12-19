@@ -19,7 +19,7 @@ grep -q 'id="best"' dist/index.html
 grep -q 'id="combo"' dist/index.html
 grep -q 'id="powers"' dist/index.html
 grep -q 'id="game"' dist/index.html
-for id in action restart choices loadout controls sound effects; do
+for id in action restart choices loadout controls sound effects paddle picker rigs earned net pierce; do
   grep -Fq "id=\"$id\"" dist/index.html
 done
 echo "accept: ok"

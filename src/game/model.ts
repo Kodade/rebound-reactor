@@ -1,6 +1,6 @@
 // chamber.ts re-exports everything here plus:
-// chamber(stage = 1): Game, tick(game: Game): Cue[], action(game: Game): void,
-// pause(game: Game): void, restart(game: Game): void, aim(game: Game, x: number): void,
+// chamber(stage = 1, rig: Rig = 'stock'): Game, tick(game: Game): Cue[], action(game: Game): void,
+// pause(game: Game): void, restart(game: Game, rig = game.rig): void, aim(game: Game, x: number): void,
 // chooseUpgrade(game: Game, index: number): void (zero based, enters next ready stage).
 // Set game.left/right for held keys. action launches, pauses, resumes or retries.
 // All positions are CENTERS in field pixels. All timers are ticks at 120 Hz.
@@ -9,7 +9,7 @@ export const ballRadius = 9, pickupRadius = 15
 export type Point = { x: number, y: number }
 export type Rect = Point & { w: number, h: number }
 export type Ball = Point & { vx: number, vy: number }
-export type PickupKind = 'wide' | 'slow' | 'split'
+export type PickupKind = 'wide' | 'slow' | 'split' | 'net' | 'pierce'
 export type Pickup = Point & { kind: PickupKind }
 export type Brick = Rect & {
   kind: 'glass' | 'steel' | 'armor' | 'explosive'
@@ -22,6 +22,14 @@ export type Cue = Point & {
   combo: number, pickup?: PickupKind
   material?: Brick['kind'], destroyed?: boolean, hardware?: boolean
 }
+export const rigs = {
+  stock: { label: 'Stock', description: '144 px rail, standard speed.', unlock: 0, width: 144, speed: 1 },
+  barge: { label: 'Barge', description: '180 px rail, 15% faster balls.', unlock: 1, width: 180, speed: 1.15 },
+  dart: { label: 'Dart', description: '120 px rail, 15% slower balls.', unlock: 5, width: 120, speed: .85 },
+  forge: { label: 'Forge', description: '108 px rail, +1 direct damage.', unlock: 10, width: 108, speed: 1 },
+} as const
+export type Rig = keyof typeof rigs
+
 export const upgrades = {
   rail: { label: 'Long rail', description: 'Add 24 px to paddle width.' },
   drive: { label: 'Servo drive', description: 'Move 25% faster and pull in nearby drops.' },
@@ -34,6 +42,10 @@ export const upgrades = {
 export type Upgrade = keyof typeof upgrades
 export type Phase = 'ready' | 'playing' | 'upgrade' | 'won' | 'lost'
 export interface Game {
+  rig: Rig
+  started: boolean
+  net: boolean
+  pierce: number
   stage: number
   name: string
   boss: boolean

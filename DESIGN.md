@@ -42,7 +42,9 @@ Give glass, steel, armor and explosive cells distinct faces. Show damage as plat
 
 Use material and destruction cues to show glass shards, steel chips, heavier armor fragments and explosive rings. Mark returns from violet hardware separately from cyan waves at the paddle contact point. Tint pickup waves by drop type. Keep these effects independent of collision timing and scoring.
 
-Use cyan arrows for Wide, a violet clock for Slow and three dark dots on gold for Split. Show open violet gates as dotted lines, charging from both ends before closing solid. Highlight the rotating tips that deflect balls.
+Use cyan arrows for Wide, a violet clock for Slow and three dark dots on gold for Split. Distinguish cyan paddles by rail shape and show the selected name. Pair the green mesh and orange arrow with Net charge and Pierce time. Keep the net below the paddle and the orange rim around piercing balls visible with reduced effects.
+
+Show open violet gates as dotted lines, charging from both ends before closing solid. Highlight the rotating tips that deflect balls.
 
 Mark the boss firing lane with red edges, stripes, chevrons and a countdown before ignition. The entire 24 px paddle hub must clear the stripe at ignition. Keep the warning and the white balls visible with effects reduced.
 
