@@ -6,11 +6,9 @@ Break through ten industrial chambers, dodge boss lasers and build a better padd
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-**Latest release** is [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0), with [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16). [Play the release build](#play-the-release-build). Clear stages to unlock three new paddles, then catch two new drops with them. Stock plays as it did in [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0), which added [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13). [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
+**Latest release** is [v0.5.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0), with [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19). [Play the release build](#play-the-release-build). Choose Easy, Normal or Hard, play Campaign or Endless, and track six personal bests, lifetime stats and achievements. Campaign on Normal plays as it did in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0), which added [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16). [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0) added [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13) and [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
 
 The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
-
-**In development** · [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19) adds run setup, Endless and Records. The instructions below cover the [local build](#run-locally). For the release download, use the [v0.4.0 controls](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/README.md#play).
 
 ## Play
 
@@ -87,11 +85,11 @@ After each tenth wave, choose from three fresh offers. Your pick replaces all pr
 
 ## Play the release build
 
-Download `rebound-reactor-v0.4.0-web.zip` from the [v0.4.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). With Python 3 installed, run these commands from your download folder.
+Download `rebound-reactor-v0.5.0-web.zip` from the [v0.5.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0). With Python 3 installed, run these commands from your download folder.
 
 ```sh
-unzip rebound-reactor-v0.4.0-web.zip
-cd rebound-reactor-v0.4.0
+unzip rebound-reactor-v0.5.0-web.zip
+cd rebound-reactor-v0.5.0
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 

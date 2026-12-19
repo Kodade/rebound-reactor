@@ -1,6 +1,6 @@
 # Rebound Reactor playtest
 
-Check [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19) in the local production build. Use the public [v0.4.0 build](../README.md#play-the-release-build) as the Normal Campaign reference. See the [M6 guide](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/docs/PLAYTEST.md) for earlier checks.
+Check [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19) in the public [v0.5.0 build](../README.md#play-the-release-build). Normal Campaign must match the [v0.4.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). See the [M6 guide](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/docs/PLAYTEST.md) for earlier checks.
 
 ## Automated checks
 

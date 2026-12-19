@@ -3,7 +3,7 @@
 Open Kodade/rebound-reactor as its own project in T3 Code. Select Astra 6.3 in a fresh thread and paste the prompt below.
 
 ```text
-Review M7 replayability against GitHub issue #19, AGENTS.md, README.md, DESIGN.md and docs/PLAN.md. Use public v0.4.0 as the Normal Campaign reference.
+Review M7 replayability against GitHub issue #19, AGENTS.md, README.md, DESIGN.md and docs/PLAN.md. The public v0.5.0 build includes replayability. v0.4.0 is the Normal Campaign reference.
 
 Verify the branch and run npm ci and scripts/accept.sh with Node 24. Follow docs/PLAYTEST.md at 320 × 568, 360 × 800 and 1280 × 720. Compare both bosses and nine Campaign picks. Cross two Endless cycle boundaries and check pressure caps. Verify setup, equipment, retries, six Best scores, stats, achievements, explicit resume, reduced effects, offline reload and blocked storage.
 
