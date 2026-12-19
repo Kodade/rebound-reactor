@@ -1,6 +1,6 @@
 # Rebound Reactor playtest
 
-Check [M8 boss phases](https://github.com/Kodade/rebound-reactor/issues/22) on main. For the public v0.5.0 build use the [tagged M7 guide](https://github.com/Kodade/rebound-reactor/blob/v0.5.0/docs/PLAYTEST.md). See the [M6 guide](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/docs/PLAYTEST.md) for earlier checks.
+Check [M8 boss phases](https://github.com/Kodade/rebound-reactor/issues/22) in [v0.6.0](../README.md#play-the-release-build). For the public v0.5.0 build use the [tagged M7 guide](https://github.com/Kodade/rebound-reactor/blob/v0.5.0/docs/PLAYTEST.md). See the [M6 guide](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/docs/PLAYTEST.md) for earlier checks.
 
 ## Automated checks
 
@@ -35,6 +35,7 @@ Still offline, the script checks starting lives on all three Endless difficultie
 
 Run the production replay at all three sizes above. Also play at normal speed with keys and touch. Record which attacks actually fired. A fast clear can skip a pattern. Check Campaign stages 5 and 10 and Endless waves 5, 10, 15 and 20.
 
+- [ ] **Dialog focus** · Close Records before launch and check focus returns to Launch. Repeat during an upgrade draft and check the first choice receives focus. Immediately press Tab after closing and verify focus stays on the next control.
 - [ ] **Warden** · Move after Lock marks the hub. Expose the core and dodge Echo 1. Stay off the original stripe until Echo 2 marks your new position, then move again. Each shot gets a full countdown.
 - [ ] **Overlord** · Check two simultaneous Fork stripes, then three closer Grid stripes after exposure. Start at the center and both walls with Barge, three Long rails and Wide. Move the hub into a gap using keys, then repeat on the drag strip. Rail overlap is safe.
 - [ ] **Exposure** · Finish the quota during Lock or Fork. Phase II and Core HP should appear immediately. The old lanes and deadline must hold. Expect 1.5 seconds for Phase I warnings and 1.2 seconds for each new Phase II warning.
