@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { action, chamber, pause, polar, rim, tick } from '../src/game/chamber.ts'
+import { action, restart, chamber, pause, polar, rim, tick } from '../src/game/chamber.ts'
 
 function advance(game, frames) {
   return Array.from({ length: frames }, () => tick(game)).flat()
@@ -21,7 +21,7 @@ test('three banks using only launch and clockwise key presses', () => {
   assert.equal(game.balls.length, 1)
   assert.ok(game.pickups.every(p => p.active))
   assert.equal(game.lives, 3)
-  action(game)
+  restart(game)
   assert.deepEqual(game, chamber())
 })
 

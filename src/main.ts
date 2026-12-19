@@ -1,4 +1,5 @@
-import { action, chamber, pause, step, tick, type Cue } from './game/chamber.ts'
+import { localBest } from './best.ts'
+import { action, finalStage, restart, chamber, pause, step, tick, type Cue } from './game/chamber.ts'
 import { renderer } from './render.ts'
 
 const element = (id: string) => document.getElementById(id)!
@@ -6,6 +7,8 @@ const canvas = document.querySelector('canvas')!
 const view = renderer(canvas)
 const game = chamber()
 const button = element('action')
+const reset = element('restart')
+const best = localBest(() => window.localStorage)
 const sound = element('sound')
 const effects = element('effects')
 const status = document.querySelector('[role=status]')!
@@ -54,18 +57,27 @@ function refresh() {
   element('combo').textContent = game.combo ? '×' + game.combo : ''
   const { phase, lives, score, paused } = game
   const ended = phase === 'won' || phase === 'lost'
+  const advance = phase === 'won' && game.stage < finalStage
+  const boss = game.stage === finalStage
+  const hits = game.targets.filter(t => !t.active).length
+  const progress = boss ? hits < 6 ? 'Armor ' + hits + ' / 6' : 'Hit the eye' :
+    hits + ' / ' + game.targets.length + ' diamonds'
+  element('stage').textContent = String(game.stage).padStart(2, '0') + ' / ' + finalStage
+  element('best').textContent = String(best(score)).padStart(4, '0')
+  reset.hidden = !advance && !paused
   const missed = game.missTicks > 0 && phase !== 'lost' && phase !== 'won'
   element('score').textContent = String(score).padStart(4, '0')
   element('lives').textContent = String(lives)
   document.querySelectorAll('i').forEach((bar, i) => bar.classList.toggle('empty', i >= lives))
   overlay.hidden = !paused && !ended
-  overlay.querySelector('h2')!.textContent = paused ? 'Paused' : phase === 'won' ? 'Chamber clear' : 'Game over'
+  overlay.querySelector('h2')!.textContent = paused ? 'Paused' : advance ? 'Chamber clear' : phase === 'won' ? 'Reactor secured' : 'Game over'
   status.classList.toggle('fault', !paused && (missed || phase === 'lost'))
   status.textContent = paused ? 'Run suspended' : missed ? '× Miss · Life lost' :
-    phase === 'lost' ? '× Out of lives' : phase === 'ready' ? 'Catch at six o’clock' : game.targets.filter(t => !t.active).length + ' / 3 diamonds'
-  const label = paused ? 'Resume' : ended ? 'Retry' : phase === 'ready' ? 'Launch' : 'Pause'
+    phase === 'lost' ? '× Out of lives' : advance ? 'Stage ' + game.stage + ' complete' :
+    phase === 'won' ? 'All ten stages clear' : phase === 'ready' && !boss ? 'Catch at six o’clock' : progress
+  const label = paused ? 'Resume' : advance ? 'Next stage' : ended ? 'Retry' : phase === 'ready' ? 'Launch' : 'Pause'
   button.querySelector('span')!.textContent = label
-  button.querySelector('use')!.setAttribute('href', '/icons/controls.svg#' + (ended ? 'restart' : label === 'Pause' ? 'pause' : 'play'))
+  button.querySelector('use')!.setAttribute('href', '/icons/controls.svg#' + (ended && !advance ? 'restart' : label === 'Pause' ? 'pause' : 'play'))
   effects.setAttribute('aria-pressed', String(reduced))
   view.draw(game)
 }
@@ -98,6 +110,12 @@ element('play').onclick = () => {
   requestAnimationFrame(frame)
 }
 button.onclick = activate
+reset.onclick = () => {
+  restart(game)
+  view.clear()
+  transition()
+  button.focus({ preventScroll: true })
+}
 sound.onclick = () => {
   muted = !muted
   sound.setAttribute('aria-pressed', String(muted))
@@ -125,7 +143,7 @@ function key(event: KeyboardEvent) {
   const down = event.type === 'keydown'
   if (cabinet.hidden || (down && (event.altKey || event.ctrlKey || event.metaKey))) return
   if (event.code === 'Space') {
-    if (event.target === sound || event.target === effects || event.target instanceof HTMLAnchorElement) return
+    if (event.target === reset || event.target === sound || event.target === effects || event.target instanceof HTMLAnchorElement) return
     event.preventDefault()
     if (down && !event.repeat) activate()
     return

@@ -1,13 +1,25 @@
-# First chamber playtest
+# Rebound Reactor playtest
 
 Run `npm ci` and `scripts/accept.sh` with Node 24. Start `npm run dev` and open the printed URL. The Node tests use fixed 1/120 second ticks. The browser timings below are approximate.
 
-## Repeatable route
+## M3 full run · 2026-12-19
+
+[The keyboard trace](../tests/route.mjs) contains one list per stage. Start at Launch with the default shield. Each pair gives the tick after launch and the duration to hold Right, both at 120 ticks per second. Release between turns. For example, stage one turns at 1 and 3 seconds for 80 ticks each. At each clear choose Next stage, then Launch and count from zero again. The brief opening taps on later stages can also be set before Launch. Each tick turns 1.5° clockwise. Avoid moving the mouse over the canvas.
+
+Run `npm test` for the simulation replay. To play the same trace in installed Chrome with an existing Playwright installation, build and start preview as in the README. In another terminal substitute the actual absolute module path and printed URL.
+
+```sh
+node tests/playthrough.mjs /path/to/playwright/index.mjs http://localhost:4173
+```
+
+Headless Chrome 159.0.8154.108 on the local production preview at 360 × 800 and 1280 × 720 cleared all ten stages with 22,000 points and three lives. The script drove buttons and keyboard events with a controlled animation clock. It checked explicit resume after synthetic blur in the boss fight, mute and reduced effects through retry, and an offline reload served by the worker with Best intact and settings reset. At phone size an emulated offline tap also collected Split, then pause and Restart run restored Launch with three lives and zero score. These checks establish a playable input sequence. Human difficulty, physical touchscreen accuracy, audible output and device frame pacing still need hands-on testing.
+
+## First chamber route
 
 1. Choose Play. Leave the shield at its starting angle, centered near 5:32 on a clock face. Launch. The first bank at six o’clock sends the ball through the lower left diamond.
 2. After the catch, turn clockwise one third of a revolution. Put the shield center near 9:32 before the ball arrives at ten. Hold Right or D for about two thirds of a second, or drag to aim. Watch the short dark line at the center of the arc.
 3. After the second catch, turn clockwise another third to 1:32 for the two o’clock contact. The ball crosses the upper diamond en route and the lower right diamond on its final leg. Expect Chamber clear, 0600, ×3 and three lives. All rings should remain available.
-4. Retry. Check for 0000, three lives, all diamonds and a stationary ball. Launch and hold D immediately through the first crossing. Repeat for three serves. Expect one life lost each time, then Game over. Retry again.
+4. Choose Restart run. Check for 0000, three lives, all diamonds and a stationary ball. Launch and hold D immediately through the first crossing. Repeat for three serves. Expect one life lost each time, then Game over. Retry again.
 5. During flight, switch windows and come back. Wait longer than a crossing. Check that Resume has focus and play stays frozen until activation. Repeat with sound muted and reduced effects enabled.
 
 ## M2 pickup route · 2026-12-19
@@ -15,7 +27,7 @@ Run `npm ci` and `scripts/accept.sh` with Node 24. Start `npm run dev` and open 
 1. Start fresh. Aim the dark shield mark just left of six, around 6:21. With the keyboard, tap Right while still on Launch. Line up the mark about two and a half ball diameters left of the stationary ball’s vertical centerline, then release and launch. The split window is tight. From the starting angle, 15–17 Right ticks (125–142 ms) collect + on the first bank. Aim for 16 ticks to reproduce the scores below. For touch, tap before launch at 43.2% of canvas width and 87.4% of its height, measured from the upper left. Leave the shield there.
 2. The first bank threads W, the lower-right diamond, S and +. At about 2.85 seconds look for 0100, ×1, two balls and both countdowns. Pause, wait and resume. The two balls travel toward opposite sides of twelve.
 3. Keep still. Around four seconds of flight the upper diamond has scored and the right ball has escaped. Expect 0300, ×2, two lives and one moving ball. By five seconds the second miss leaves one life, no combo and Launch. Timers hold between serves.
-4. Launch without moving. The miss message should disappear immediately. Slow expires before the last diamond earns 100 for a 0400 clear. Wide is still active with 244 ticks left (just over two seconds, displayed as 3s). Retry restores three rings, three diamonds, one stationary ball, 0000 and three lives.
+4. Launch without moving. The miss message should disappear immediately. Slow expires before the last diamond earns 100 for a 0400 clear. Wide is still active with 244 ticks left (just over two seconds, displayed as 3s). Restart run restores three rings, three diamonds, one stationary ball, 0000 and three lives.
 5. To skip the split, aim closer to six (about 6:15, 14 Right ticks from the initial position). The ball takes W and S and passes left of +. The angle is sensitive. Use the shield mark to adjust before launching.
 
 ### Defend both balls
