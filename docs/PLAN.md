@@ -1,10 +1,10 @@
 # Rebound Reactor build plan
 
-[M6 · Progression and unlockable paddles](https://github.com/Kodade/rebound-reactor/issues/16) is in the public [v0.4.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). [M5 · Visual polish](https://github.com/Kodade/rebound-reactor/issues/13) shipped in [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). The earlier [v0.2.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
+[M7 · Replayability](https://github.com/Kodade/rebound-reactor/issues/19) is in the public [v0.5.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0). [M6 · Progression and unlockable paddles](https://github.com/Kodade/rebound-reactor/issues/16) shipped in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). [M5 · Visual polish](https://github.com/Kodade/rebound-reactor/issues/13) shipped in [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). The earlier [v0.2.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
 
 ## [M7 · Replayability](https://github.com/Kodade/rebound-reactor/issues/19)
 
-In development against v0.4.0. See the [playtest checklist](PLAYTEST.md#m7-manual-checks).
+Released in [v0.5.0](../README.md#play-the-release-build). Normal Campaign matches [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). See the [playtest checklist](PLAYTEST.md#m7-manual-checks).
 
 - Preserve Normal Campaign through nine drafts and both bosses. Verify Easy and Hard, pre-launch setup, retries and all four paddles.
 - Play Endless through waves 11 and 21. Check that rows shift down with wraparound and even cycles mirror the layout. Verify higher quotas, capped speed and core HP, score carryover and the life cap before Reserve. Keep three distinct offers even when a third Hot fuse is needed.
@@ -13,7 +13,7 @@ In development against v0.4.0. See the [playtest checklist](PLAYTEST.md#m7-manua
 
 ## [M6 · Progression and unlockable paddles](https://github.com/Kodade/rebound-reactor/issues/16)
 
-Released in [v0.4.0](../README.md#play-the-release-build). Stock matches [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0).
+Released in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). Stock matches [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0).
 
 - Start on Stock. Show goals, new unlocks and the selected paddle. Offer Barge, Dart and Forge after clears 1, 5 and 10. Allow keyboard, mouse and touch selection only before the first serve.
 - Keep equipment across retries and offline reloads. Preserve Best and unknown saves. Support session play without storage.
