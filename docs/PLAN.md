@@ -1,8 +1,14 @@
 # Rebound Reactor build plan
 
-[M4 · Reactor demolition and run upgrades](https://github.com/Kodade/rebound-reactor/issues/10) replaces the circular game in current source. M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
+[M5 · Visual polish](https://github.com/Kodade/rebound-reactor/issues/13) is on main. The public [v0.2.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
 
-## M4 acceptance
+## M5 acceptance
+
+- Give all ten chambers distinct industrial scenery. Animate reactor light with quota, exposure and damage. Make paddle catches and material breaks easy to distinguish.
+- Keep white balls, moving hazards and boss warnings readable with either effects setting. Check pause and retry at 360 × 800 and 1280 × 720.
+- Replay both sizes and compare production frame pacing with v0.2.0. Preserve its rules, timing, progression, layouts, controls, accessibility, offline play and records.
+
+## M4 regression checks
 
 | Area | Verify |
 | --- | --- |
@@ -16,4 +22,4 @@
 
 Keep the 120 Hz simulation independent of the Canvas renderer. Use swept contacts in the 800 × 640 field and test moving surfaces, simultaneous hits and misses. Follow the [project instructions](../AGENTS.md) and [design guide](../DESIGN.md). Bundle runtime assets locally and maintain [credits](../CREDITS.md) and [MIT licensing](../LICENSE).
 
-Run [acceptance](../scripts/accept.sh) locally and in CI. Use the [playtest guide](PLAYTEST.md) to compare the production build with the simulation and record manual observations separately. Review the full diff against issue #10. Hosting and publication are outside M4.
+Run [acceptance](../scripts/accept.sh) locally and in CI. Use the [playtest guide](PLAYTEST.md) to compare the production build with the simulation and record manual observations separately. Review the full diff against issue #13. Hosting and publication are outside M5.

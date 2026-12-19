@@ -225,6 +225,11 @@ field.onlostpointercapture = field.onpointercancel = field.onpointerup = event =
 
 function frame(now: number) {
   requestAnimationFrame(frame)
+  if (!reduced && !manual.open && (game.phase === 'upgrade' || game.phase === 'won')) {
+    view.settle(game, Math.max(0, (now - previous) / 1000))
+    previous = now
+    return
+  }
   if (!steerable()) return
   accumulator += Math.max(0, Math.min(.1, (now - previous) / 1000))
   previous = now

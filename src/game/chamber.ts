@@ -90,7 +90,7 @@ function damage(g: Game, brick: Brick, amount: number, cues: Cue[]) {
   if (brick.hp <= 0) return
   brick.hp -= amount
   g.score += 50 * ++g.combo
-  cues.push(cue(g, 'target', brick))
+  cues.push({ ...cue(g, 'target', brick), material: brick.kind, destroyed: brick.hp <= 0 })
   if (brick.hp > 0) return
   g.remaining = Math.max(0, g.remaining - 1)
   if (brick.drop) g.pickups.push({ x: brick.x, y: brick.y, kind: brick.drop })
@@ -108,7 +108,7 @@ function strike(g: Game, brick: Brick | null, cues: Cue[]) {
   if (!brick) {
     g.core.hp = Math.max(0, g.core.hp - power)
     g.score += 200 * ++g.combo
-    cues.push(cue(g, 'core', g.core))
+    cues.push({ ...cue(g, 'core', g.core), destroyed: !g.core.hp })
     if (!g.core.hp) complete(g)
     return
   }
@@ -173,7 +173,7 @@ function move(g: Game, b: Ball, cues: Cue[], coreLive: boolean, prev: ReturnType
     left *= 1 - t
     if (obstacle?.t === t) {
       deflect(b, obstacle, travel)
-      cues.push(cue(g, 'return', b))
+      cues.push({ ...cue(g, 'return', b), hardware: true })
     } else if (hit !== undefined) {
       if (sideSpeed === undefined) b.vy *= -1
       else {

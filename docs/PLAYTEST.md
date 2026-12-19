@@ -1,6 +1,6 @@
 # Rebound Reactor playtest
 
-Use this guide for [M4](https://github.com/Kodade/rebound-reactor/issues/10). The [v0.1.0 playtest](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) preserves the circular game's routes and results.
+Use this guide for [M5 on main](https://github.com/Kodade/rebound-reactor/issues/13). Compare against the [v0.2.0 release](../README.md#play-the-release-build). The [v0.1.0 playtest](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) preserves the circular game's routes and results.
 
 ## Automated checks
 
@@ -27,7 +27,19 @@ node tests/playthrough.mjs /absolute/path/to/playwright/index.mjs http://localho
 
 After victory it retries, waits for service worker control, switches the browser context offline and reloads. It checks the worker served the page and Best survived. It also tests a touch serve at phone width, deliberate misses, game over and retry. Expect a passing line for each viewport and exit status zero.
 
-## Manual checks
+## M5 visual checks
+
+Use the production build at 360 × 800 and 1280 × 720.
+
+- [ ] Check all ten backdrops. Track white balls past moving rows, violet gates and rotating tips during a chain reaction. Keep the catch zone clear.
+- [ ] Compare glass shards, steel chips, armor fragments and blast rings. Catch near each paddle end and check that the cyan wave starts at contact. Catch Wide and check the amber rail markings.
+- [ ] Watch the reactor ring fill with Brick quota, then drain with Core HP. On stages 5 and 10, check that sensor charge follows the red lane countdown and the paddle hub stays visible.
+- [ ] Pause during a warning and confirm it freezes until Resume. Retry and check for leftover trails, debris or warnings.
+- [ ] Repeat with Reduce effects. Expect still turbines, no shake, trails or bursts, and readable damage, moving hazards and laser warnings.
+
+Compare real-time frame intervals during the same busy sequence in both builds. Use the same device, browser, viewport and effects setting. Record stalls separately from the controlled replay.
+
+## Gameplay checks
 
 1. Start with `npm run dev` and open the printed URL. Move before launching. Compare center catches with banks off both ends using keys, mouse and touch. Drag below the paddle on a phone.
 2. Check that Brick quota starts at zero and rises only on destruction. Damage a steel brick, then finish it. Trigger a chain reaction and watch the combo climb. Meet the quota and watch Core HP count down with each core hit. Check ball visibility during blasts and deflections off rotating tips. The ball should pass through dotted violet gates even as they charge and bounce off solid gates.
@@ -38,6 +50,6 @@ After victory it retries, waits for service worker control, switches the browser
 
 ## Evidence
 
-The integration run passed Node 24 acceptance and the scripted Chrome 159 replay at both viewport sizes, including offline reload. Repeat both checks after gameplay tuning. The controlled clock and emulated touch input cannot establish real-time performance or physical device feel.
+The M4 integration run passed Node 24 acceptance and the scripted Chrome 159 replay at both viewport sizes, including offline reload. Repeat both checks after gameplay tuning. The controlled clock and emulated touch input cannot establish real-time performance or physical device feel.
 
 Record hands-on results separately with the revision, device, browser, resolution, input, settings, frame pacing and steps to reproduce any failure. No physical device results are recorded here for M4.

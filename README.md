@@ -6,7 +6,9 @@ Break through ten industrial chambers, dodge boss lasers and build a better padd
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-**Latest release** is [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0), with [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). [Play the release build](#play-the-release-build) or [run it locally](#run-locally). The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
+[Play the latest release, v0.2.0](#play-the-release-build), for [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). [Run main locally](#run-locally) for [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13). The ten chambers have new industrial backdrops, animated reactors and distinct impact effects. The rules and controls are unchanged.
+
+The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
 
 ## Play
 

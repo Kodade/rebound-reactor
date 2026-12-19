@@ -30,9 +30,17 @@ Center a 16∶9 landscape cabinet. Give each instrument panel 16% of the width a
 
 On narrow screens, place stage, scores, lives, combo and objective above the field. Put a drag strip directly below the paddle so a thumb can steer without obscuring the catch. Stack powers, upgrades and actions below it. Respect safe areas and dynamic viewport height.
 
+## Chamber and reactor
+
+Give each chamber a distinct silhouette, from the Warden’s vault door to interlocking gears. Dim the center and catch zone. Cache the active bay at canvas resolution and rebuild it on stage or size changes. Cache each reactor housing by model and each brick face by material, size and damage. Draw all scenery locally in Canvas 2D.
+
+Fill the amber ring around the turning turbine as Brick quota rises. On exposure, replace the lock with a hot core and drain the ring with Core HP. The Warden’s round ports and Overlord’s slanted sensors light red as the laser charges.
+
 ## Materials and feedback
 
-Give glass, steel, armor and explosive cells distinct faces. Show damage as plating breaks. Keep moving parts aligned with their collision shapes. Separate the exposed core from its housing with light and a matching text cue.
+Give glass, steel, armor and explosive cells distinct faces. Show damage as plating breaks. Align moving parts with their collision shapes. Keep the white ball the brightest moving object.
+
+Use material and destruction cues to show glass shards, steel chips, heavier armor fragments and explosive rings. Mark returns from violet hardware separately from cyan waves at the paddle contact point. Tint pickup waves by drop type. Keep these effects independent of collision timing and scoring.
 
 Use cyan arrows for Wide, a violet clock for Slow and three dark dots on gold for Split. Show open violet gates as dotted lines, charging from both ends before closing solid. Highlight the rotating tips that deflect balls.
 
@@ -42,7 +50,7 @@ Mark the boss firing lane with red edges, stripes, chevrons and a countdown befo
 
 Use dark glass `#031019`, slate edges `#537681`, muted labels `#ADC8D2` and ivory text `#F6FBF6`. Cyan `#39F2E1` marks controls and focus. Amber `#FFAE43` signals heat and stored energy. Reserve solid white discs for balls.
 
-Use local system fonts. Keep real text behind seven-segment Score and Best displays. Allow space for longer scores and repeated upgrades. Use named buttons, visible keyboard focus and text alongside color changes. Keep Mute sound independent of Reduce effects. Suppress shake, trails and bursts when effects are reduced.
+Use local system fonts. Keep real text behind seven-segment Score and Best displays. Allow space for longer scores and repeated upgrades. Use named buttons, visible keyboard focus and text alongside color changes. Keep Mute sound independent of Reduce effects. With Reduce effects enabled, stop decorative motion, shake, trails and bursts. Keep quota, damage, gate motion and laser charge tied to game state.
 
 ## Visual checks
 
