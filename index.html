@@ -67,12 +67,13 @@
         <div class="chamber">
           <small><span id="stage-label">Stage</span> <b id="stage"></b></small>
           <strong id="name"></strong>
+          <small id="boss-phase" aria-live="polite"></small>
         </div>
         <div class="glass objective">
           <small id="target"></small>
           <b id="quota"></b>
           <div class="gauge"><div></div></div>
-          <p role="status"></p>
+          <p id="signal"><span role="status"></span> <span id="impact"></span></p>
         </div>
         <div id="run-tools">
           <button id="setup" aria-haspopup="dialog" aria-keyshortcuts="M">Run setup</button>
@@ -127,7 +128,9 @@
       <p><b>Steer</b> with ← / → or A / D. Click or drag to aim before launch. During play, move the mouse or drag horizontally. Drag below the paddle to keep it visible. Catch near the center for an assisted shot toward a brick or exposed core. Bank off the ends for a sharper angle.</p>
       <p><b>Brick quota</b> shows bricks destroyed out of the number needed. Reach the quota and the remaining bricks disappear. Hit the exposed core until it breaks. Chain hits for a higher score.</p>
       <p><b>Keep one ball in play.</b> A miss costs a life only when the last ball falls. Rotating tips deflect shots. Gates cycle open and closed, bouncing shots while closed.</p>
-      <p><b>Boss lasers</b> target the paddle hub. Move the hub out of the warning lane before the laser fires.</p>
+      <p><b>Boss lasers</b> fire when the countdown ends. Use the arrow keys or drag to clear every red stripe with the entire center hub (24 px). The paddle ends are safe. Touching a stripe at ignition costs one life, even with Net.</p>
+      <p><b>Stage 5 · The Warden.</b> Lock aims at your hub. Expose the core for Phase II. Echo fires twice, aiming again after the first shot. Watch the second countdown and dodge again.</p>
+      <p><b>Stage 10 · Overlord.</b> Fork fires down two lanes at once. In Phase II, Grid fires down three. Steer into a clear gap. Both bosses repeat each Endless cycle. Opening the core never changes a warning already underway.</p>
       <p><b>Catch drops</b> for a wider paddle, slower shots or extra balls. After each chamber, tap an upgrade or press 1, 2 or 3. Upgrades last through the current cycle.</p>
       <p><b>Unlocked paddles</b> add two drops. Net saves one missed ball, holds one charge and cannot stop lasers. Pierce destroys bricks without bouncing for 6 seconds. Catch it again to reset the timer. Cores, walls and hardware still deflect shots. Both powers expire on life loss or chamber clear.</p>
       <p>Records and paddle selection stay in this browser when storage is available. Retry and restart keep your settings. Reload starts a new Normal Campaign.</p>

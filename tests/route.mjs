@@ -6,8 +6,9 @@ function steer({ balls, paddle, laser }) {
   const ball = balls.filter(b => b.vy > 0 && b.y <= paddle.y - paddle.h / 2 - ballRadius)
     .sort((a, b) => b.y - a.y)[0]
   let x = ball ? ball.x + ball.vx / 120 : paddle.x
-  if (laser?.warning && laser.warning <= 16 && Math.abs(x - laser.x) < 48) {
-    x = laser.x + (laser.x < 400 ? 48 : -48)
+  if (laser?.warning && laser.warning <= 16) {
+    const lane = (laser.lanes ?? [laser.x]).find(center => Math.abs(x - center) < 48)
+    if (lane !== undefined) x = lane + (lane < 400 ? 48 : -48)
   }
   return Math.abs(x - paddle.x) < 4 ? 0 : Math.sign(x - paddle.x)
 }

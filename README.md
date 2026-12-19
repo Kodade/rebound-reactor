@@ -6,13 +6,15 @@ Break through ten industrial chambers, dodge boss lasers and build a better padd
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-**Latest release** is [v0.5.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0), with [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19). [Play the release build](#play-the-release-build). Choose Easy, Normal or Hard, play Campaign or Endless, and track six personal bests, lifetime stats and achievements. Campaign on Normal plays as it did in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0), which added [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16). [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0) added [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13) and [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
+**On main** · [M8 boss phases](https://github.com/Kodade/rebound-reactor/issues/22) are unreleased. [Run locally](#run-locally) to play them.
+
+**Latest release** is [v0.5.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0), with [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19). [Play the release build](#play-the-release-build). Choose Easy, Normal or Hard, play Campaign or Endless, and track six personal bests, lifetime stats and achievements. In v0.5.0, Campaign on Normal plays as it did in [v0.4.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0), which added [M6 equipment](https://github.com/Kodade/rebound-reactor/issues/16). [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0) added [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13) and [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
 
 The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
 
 ## Play
 
-Before the first launch, open **Run setup** (**M**), choose a mode and difficulty, then select **Apply settings**. The default **Campaign** on **Normal** plays like v0.4.0. Destroy the tenth core to win Campaign. **Endless** repeats the ten chambers until you run out of lives.
+Before the first launch, open **Run setup** (**M**), choose a mode and difficulty, then select **Apply settings**. The default is **Campaign** on **Normal**. Destroy the tenth core to win Campaign. **Endless** repeats the ten chambers until you run out of lives.
 
 | Difficulty | Starting lives | Ball speed before paddle and upgrades |
 | --- | --- | --- |
@@ -26,8 +28,6 @@ Position the cyan paddle and select **Launch**. A center catch helps aim toward 
 
 Watch for moving rows and rotating tips that deflect the ball. Dotted violet gates are open. They charge inward before turning solid and blocking the ball.
 
-On stages 5 and 10, the boss marks a firing lane at your position. Move the whole paddle hub clear of the stripe before the laser fires. Even touching the edge at ignition costs a life.
-
 | Action | Controls |
 | --- | --- |
 | Move before or after launch | Use ← / → or A / D. Click, tap or drag to aim before launch. During play, move the mouse across the field or drag horizontally. On phones, drag on the strip below the paddle. |
@@ -36,6 +36,19 @@ On stages 5 and 10, the boss marks a firing lane at your position. Move the whol
 | Choose an upgrade | Press 1, 2 or 3, tap a choice, or use Tab and Enter. |
 
 Opening **Records** (**R**), opening **How to play** or leaving the window pauses active play. Resume explicitly. **Mute sound** and **Reduce effects** work independently. Reduced effects follows the system motion preference at startup.
+
+### Dodge boss lasers
+
+In Campaign and every Endless cycle, move the hub at the center of your paddle into a clear gap before the countdown ends. Look for a check mark on the hub. The rail can cross a stripe. If any part of the hub touches a stripe when it fires, you lose one life, even with Net. Once it fires, you can cross the beam safely.
+
+On main, exposing the core starts Phase II. A warning already on screen keeps its lanes and countdown.
+
+| Boss | Phase I · Break bricks | Phase II · Hit the core |
+| --- | --- | --- |
+| Warden · 5 | **Lock** marks your hub. Move to either side. | **Echo 1** aims like Lock. **Echo 2** marks your new position after the first pulse. Dodge again on the fresh countdown. |
+| Overlord · 10 | **Fork** marks your hub and a second lane. Both fire together. | **Grid** fires three lanes at once. Near a wall, steer into the first gap toward the middle. |
+
+The [v0.5.0 build](#play-the-release-build) uses one aimed lane throughout both fights.
 
 ### Choose a paddle
 

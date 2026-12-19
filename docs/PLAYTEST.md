@@ -1,6 +1,6 @@
 # Rebound Reactor playtest
 
-Check [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19) in the public [v0.5.0 build](../README.md#play-the-release-build). Normal Campaign must match the [v0.4.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). See the [M6 guide](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/docs/PLAYTEST.md) for earlier checks.
+Check [M8 boss phases](https://github.com/Kodade/rebound-reactor/issues/22) on main. For the public v0.5.0 build use the [tagged M7 guide](https://github.com/Kodade/rebound-reactor/blob/v0.5.0/docs/PLAYTEST.md). See the [M6 guide](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/docs/PLAYTEST.md) for earlier checks.
 
 ## Automated checks
 
@@ -13,13 +13,13 @@ scripts/accept.sh
 
 Acceptance runs type checks and Node tests, verifies the Stock Campaign victory score of 363,450 and plays two full Endless cycles in the simulation. It then builds the game and checks the output for the worker, controls and instruments.
 
-[The route generator](../tests/route.mjs) steers toward the lowest descending ball, dodges laser warnings and picks upgrades from the available offers. It records held directions and durations in 120 Hz ticks. [The replay test](../tests/replay.test.mjs) compares two runs through ten stages, nine choices and both boss fights. Compare the full Stock route with v0.4.0, including turns, ticks, choices and scores. Expect 363,450 at victory.
+[The route generator](../tests/route.mjs) steers toward the lowest descending ball, dodges laser warnings and picks upgrades from the available offers. It records held directions and durations in 120 Hz ticks. [The replay test](../tests/replay.test.mjs) compares two runs through ten stages, nine choices and both boss fights. Compare Normal Stock turns, ticks, choices and scores with v0.5.0. Trace any divergence to a new dodge. Keep the score checks and use only legal inputs.
 
 For focused M7 checks, run `node --test tests/modes.test.mjs tests/records.test.mjs`. These cover three Endless cycles, pressure and life caps, draft resets, counters, six scores and storage failures.
 
 ## Production replay in Chrome
 
-This optional check uses installed Chrome and an existing Playwright installation. Start `npm run preview` after acceptance. In a second terminal, replace the module path and URL below with the absolute path to Playwright's entry point and the local URL printed by Vite.
+The M8 replay uses installed Chrome and an existing Playwright installation. Start `npm run preview` after acceptance. In a second terminal, replace the module path and URL below with the absolute path to Playwright's entry point and the local URL printed by Vite.
 
 ```sh
 node tests/playthrough.mjs /absolute/path/to/playwright/index.mjs http://localhost:4173
@@ -30,6 +30,18 @@ node tests/playthrough.mjs /absolute/path/to/playwright/index.mjs http://localho
 After victory it retries, waits for service worker control, switches the browser context offline and reloads. It checks the worker served the page and Best survived. It also tests a touch serve at phone width, Barge with Net and Pierce, deliberate misses, game over and retry.
 
 Still offline, the script checks starting lives on all three Endless difficulties and opens Records during Hard play to verify explicit resume. It plays Normal Endless through wave 11, checks the new loadout and score after wave 10 and looks for **Second shift**. After another reload it checks the Normal Campaign default, separate Best scores, the achievement and furthest wave. Expect `passed, Endless wave 11` for each viewport and exit status zero.
+
+## M8 boss checks
+
+Run the production replay at all three sizes above. Also play at normal speed with keys and touch. Record which attacks actually fired. A fast clear can skip a pattern. Check Campaign stages 5 and 10 and Endless waves 5, 10, 15 and 20.
+
+- [ ] **Warden** · Move after Lock marks the hub. Expose the core and dodge Echo 1. Stay off the original stripe until Echo 2 marks your new position, then move again. Each shot gets a full countdown.
+- [ ] **Overlord** · Check two simultaneous Fork stripes, then three closer Grid stripes after exposure. Start at the center and both walls with Barge, three Long rails and Wide. Move the hub into a gap using keys, then repeat on the drag strip. Rail overlap is safe.
+- [ ] **Exposure** · Finish the quota during Lock or Fork. Phase II and Core HP should appear immediately. The old lanes and deadline must hold. Expect 1.5 seconds for Phase I warnings and 1.2 seconds for each new Phase II warning.
+- [ ] **Readability** · Track a white ball across each stripe. Check the hub mark, attack name and seconds remaining. Listen for distinct warnings and firing sounds. Repeat muted and with reduced effects separately and together.
+- [ ] **Pause and cleanup** · Pause mid-countdown, during the flash and before Echo 2. Switch away and return. Check that time stays frozen until Resume. Lose a life, restart from pause, retry after defeat and clear a boss during a warning. Check for stray beams, delayed shots or damage after each transition, including victory and the next Endless cycle.
+
+Use simulation tests for exact boundaries. For a 42 px stripe and a 12 px hub radius, a center distance of 33 px hits. Anything farther misses. Check every lane, overlapping lanes and a last-ball miss on the firing tick. Expect at most one life lost per tick. Net cannot block a laser. Crossing during the remaining 24-tick flash must be safe.
 
 ## M7 manual checks
 
@@ -46,7 +58,7 @@ Use a fresh profile at 320 × 568, 360 × 800 and 1280 × 720. Repeat with reduc
 
 Use the production build at 360 × 800 and 1280 × 720 in a fresh browser profile. Repeat with Reduce effects.
 
-- [ ] Open **Choose paddle** or press P. Check Stock is selected and three locked paddles show their goals. Play Stock through ten stages with nine upgrade picks. Expect only Wide, Slow and Split. Compare with the v0.4.0 route above.
+- [ ] Open **Choose paddle** or press P. Check Stock is selected and three locked paddles show their goals. Play Stock through ten stages with nine upgrade picks. Expect only Wide, Slow and Split. Compare with the Normal Stock route above.
 - [ ] Check Barge appears as newly earned after stage 1, Dart after the Warden (5) and Forge after the Overlord (10). Try P during play, after losing a life and between stages. The paddle must stay fixed.
 - [ ] Retry. Select Barge with Tab and Enter, Dart by mouse and Forge by touch on separate runs. Check the name and rail before launch. Compare Barge’s wider catches and faster balls, Dart’s narrower catches and slower balls, and Forge’s narrowest rail and extra damage on steel and cores.
 - [ ] With each alternative, catch green Net and orange Pierce. Check the net below the paddle, ball rims and status. Two Nets still return just one miss. Let a laser hit with Net armed and verify life loss.

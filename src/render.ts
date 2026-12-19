@@ -1,9 +1,10 @@
+import { attack, beams, indicators } from './art/attack.ts'
 import { feedback, pickupColor } from './art/effects.ts'
 import { drawHardware } from './art/hardware.ts'
-import { ballRadius, height, pickupRadius, width, type Ball, type Cue, type Game, type Laser, type Pickup, type Point } from './game/model.ts'
+import { ballRadius, height, pickupRadius, width, type Ball, type Cue, type Game, type Pickup, type Point } from './game/model.ts'
 import { bay, lights } from './art/bay.ts'
 import { casting, rail, reactor } from './art/machines.ts'
-import { bevel, dark, disc, glow, heat, line, rect, shade, type Context } from './art/metal.ts'
+import { bevel, dark, disc, glow, heat, line, rect, type Context } from './art/metal.ts'
 
 function drop(c: Context, { x, y, kind }: Pickup) {
   const color = pickupColor(kind)
@@ -48,23 +49,6 @@ function safetyNet(c: Context) {
   c.strokeStyle = color
   c.lineWidth = 2
   c.stroke()
-}
-
-function beam(c: Context, { x, w, warning }: Laser) {
-  const left = x - w / 2
-  if (warning) {
-    rect(c, '#ff203742', left, 0, w, height)
-    for (const edge of [left, left + w]) {
-      rect(c, '#ff4956', edge - 1, 0, 2, height)
-      for (let y = 0; y < height; y += 22) line(c, '#ffb354', 4, edge - 3, y + 10, edge + 3, y)
-    }
-    for (let y = 30; y < height; y += 80) line(c, '#ff6464', 4, x - 10, y, x, y + 10, x + 10, y)
-    rect(c, '#ffce63', left, height - 8, w, 8)
-    rect(c, '#ff253a', left, height - 8, w * (1 - warning / 180), 8)
-  } else {
-    rect(c, shade(c, left, left + w, ['#fc1637', '#ff8848', '#fff19c', '#ff8848', '#fc1637'], true), left, 0, w, height)
-    glow(c, '#ff4935cc', x, 594, 88)
-  }
 }
 
 export function renderer(canvas: HTMLCanvasElement) {
@@ -141,7 +125,8 @@ export function renderer(canvas: HTMLCanvasElement) {
       glow(c, lights[stage - 1], x + Math.sin(i + t * 4) * 13, 495 - t * 115, 17 + t * 40)
     }
     c.globalAlpha = 1
-    reactor(c, game, rotation, pulsePhase)
+    const shot = game.laser ? attack(game.laser) : undefined
+    reactor(c, game, rotation, pulsePhase, shot?.charge)
     for (const b of game.bricks) {
       const key = b.kind + b.hp + '/' + b.w + '/' + b.h
       let sprite = sprites.get(key)
@@ -155,9 +140,10 @@ export function renderer(canvas: HTMLCanvasElement) {
     effects.draw(c)
     c.restore()
     if (game.net) safetyNet(c)
-    if (game.laser) beam(c, game.laser)
+    if (shot) beams(c, shot)
     for (const p of game.pickups) drop(c, p)
     rail(c, game.paddle, game.wide > 0, game.rig)
+    if (game.boss) indicators(c, game, shot)
     const piercing = game.pierce > 0
     const fire = pickupColor('pierce')
     for (const ball of game.balls) {

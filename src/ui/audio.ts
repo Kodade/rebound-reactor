@@ -30,7 +30,23 @@ function sweep(from: number, to: number, duration: number, delay = 0, type: Osci
   note.stop(start + duration)
 }
 
-export function tone({ kind, combo }: Cue) {
+// A single latch, a double tap, two diverging tones or a rising triplet.
+function warning(pattern: Cue['pattern']) {
+  switch (pattern) {
+    case 'echo':
+      sweep(660, 420, .13, 0, 'square')
+      return sweep(660, 420, .13, .16, 'square')
+    case 'fork':
+      sweep(390, 220, .32, 0, 'triangle')
+      return sweep(440, 880, .32, 0, 'triangle')
+    case 'grid':
+      for (const [i, hz] of [330, 495, 740].entries()) sweep(hz, hz * 1.2, .12, i * .1, 'square')
+      return
+    default: return sweep(520, 260, .3, 0, 'square')
+  }
+}
+
+export function tone({ kind, combo, pattern }: Cue) {
   const pitch = 390 * 2 ** (Math.min(combo, 24) / 12)
   switch (kind) {
     case 'target': return sweep(pitch, pitch * 1.2, .15)
@@ -38,10 +54,11 @@ export function tone({ kind, combo }: Cue) {
     case 'miss': return sweep(240, 55, .55)
     case 'blast': return sweep(130, 32, .35, 0, 'sawtooth')
     case 'core': return sweep(720, 90, .27, 0, 'triangle')
-    case 'laser': return sweep(1450, 80, .32, 0, 'sawtooth')
-    case 'warning':
-      for (const delay of [0, .17]) sweep(460, 340, .16, delay, 'square')
-      return
+    case 'laser': {
+      const pitch = { lock: 1450, echo: 1900, fork: 960, grid: 650 }[pattern ?? 'lock']
+      return sweep(pitch, 80, .32, 0, 'sawtooth')
+    }
+    case 'warning': return warning(pattern)
     case 'expose':
     case 'pickup':
       for (const [i, f] of [440, 660, 880].entries()) sweep(f, f, .24, i * (kind === 'pickup' ? .06 : .14))

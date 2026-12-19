@@ -2,7 +2,7 @@ import { hardware, obstacleHit, deflect } from './hardware.ts'
 import { sweep } from './geometry.ts'
 import { coreOffset, machine, travelX } from './machines.ts'
 import {
-  ballRadius, finalStage, height, pickupRadius, rigs, step, upgrades, width,
+  ballRadius, finalStage, height, laserTouchesHub, pickupRadius, rigs, step, upgrades, width,
   type Ball, type Brick, type Cue, type Difficulty, type Game, type Mode, type Point, type Rig, type Upgrade,
 } from './model.ts'
 export * from './model.ts'
@@ -33,7 +33,7 @@ function createWave(wave: number, rig: Rig, mode: Mode, difficulty: Difficulty):
     mode, difficulty, wave, stage, phase: 'ready', paused: false, left: false, right: false,
     lives: startingLives[difficulty], score: 0, combo: 0, ticks: 0, wide: 0, slow: 0, missTicks: 0,
     paddle: { x: width / 2, y: 596, w: rigs[rig].width, h: 18 },
-    balls: [], pickups: [], laser: null, upgrades: [], choices: [],
+    balls: [], pickups: [], laser: null, nextAttack: 360, upgrades: [], choices: [],
   }
   if (mode === 'endless') {
     game.required++
@@ -159,6 +159,7 @@ function strike(g: Game, brick: Brick | null, cues: Cue[]) {
   if (!g.remaining) {
     g.bricks = []
     g.core.exposed = true
+    if (g.boss) g.nextAttack = g.ticks // wait for any locked volley to finish
     cues.push(cue(g, 'expose', g.core))
   }
 }
@@ -276,22 +277,47 @@ function collect(g: Game, cues: Cue[]) {
   })
 }
 
+function warn(g: Game, cues: Cue[], followup = false) {
+  const warden = g.stage === 5
+  const exposed = g.core.exposed
+  const pattern = warden ? (exposed ? 'echo' : 'lock') : (exposed ? 'grid' : 'fork')
+  const duration = exposed ? 144 : 180
+  const x = g.paddle.x
+  const lanes = [x]
+  if (!warden) {
+    // Aim inward first. Fold the outer lane inward at the walls.
+    const gap = (x < width / 2 ? 1 : -1) * (exposed ? 120 : 144)
+    lanes.push(x + gap)
+    if (exposed) {
+      const outer = x - gap
+      const half = g.paddle.w / 2
+      lanes.push(outer >= half && outer <= width - half ? outer : x + 2 * gap)
+    }
+  }
+  g.laser = { x, w: 42, warning: duration, active: 0, pattern, lanes, duration, followup }
+  if (!followup) g.nextAttack = g.ticks + (warden ? 900 : 720)
+  cues.push({ ...cue(g, 'warning', g.paddle), pattern })
+}
+
 function attack(g: Game, cues: Cue[]) {
   if (!g.boss) return false
   const beam = g.laser
-  if (!beam) {
-    if (g.ticks % (g.stage === 5 ? 900 : 720) === 360) {
-      g.laser = { x: g.paddle.x, w: 42, warning: 180, active: 0 }
-      cues.push(cue(g, 'warning', g.paddle))
+  if (beam?.warning) {
+    if (--beam.warning) return false
+    beam.active = 24
+    cues.push({ ...cue(g, 'laser', { x: beam.x, y: g.paddle.y }), pattern: beam.pattern ?? 'lock' })
+    // A volley tests the hub once, only at ignition.
+    return laserTouchesHub(beam, g.paddle.x)
+  }
+  if (beam) {
+    if (--beam.active) return false
+    g.laser = null
+    if (beam.pattern === 'echo' && !beam.followup) {
+      warn(g, cues, true)
+      return false
     }
-  } else if (beam.warning) {
-    if (--beam.warning === 0) {
-      beam.active = 24
-      cues.push(cue(g, 'laser', { x: beam.x, y: g.paddle.y }))
-      // One pulse at ignition. Only the paddle hub is vulnerable.
-      return Math.abs(g.paddle.x - beam.x) <= beam.w / 2 + 12
-    }
-  } else if (--beam.active === 0) g.laser = null
+  }
+  if (g.ticks >= g.nextAttack) warn(g, cues)
   return false
 }
 
@@ -303,6 +329,7 @@ function miss(g: Game, cues: Cue[]) {
   g.missTicks = 120
   g.left = g.right = false
   g.laser = null
+  if (g.boss) g.nextAttack = g.ticks + 360
   g.balls = g.lives ? [launch(g, 1)] : []
 }
 

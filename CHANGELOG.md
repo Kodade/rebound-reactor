@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- [M8 boss phases](https://github.com/Kodade/rebound-reactor/issues/22) change both fights in Campaign and every Endless cycle. Once exposed, the Warden follows its aimed shot with a fresh lock and the Overlord switches from two simultaneous lanes to three.
+- Boss machinery, countdowns and sound cues signal incoming attacks. Visual warnings remain readable with sound muted and effects reduced.
+
 ## 0.5.0 · 2026-12-19
 
 Download `rebound-reactor-v0.5.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.5.0) and serve it locally as the [v0.5.0 README](https://github.com/Kodade/rebound-reactor/blob/v0.5.0/README.md#play-the-release-build) describes. There is no hosted version.
