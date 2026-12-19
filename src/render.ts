@@ -1,5 +1,5 @@
 import { angleDelta } from './game/geometry.ts'
-import { ballRadius, halfSpan, rim, targetRadius, type Cue, type Game, type Point } from './game/chamber.ts'
+import { ballRadius, shieldSpan, pickupRadius, type Ball, rim, targetRadius, type Cue, type Game, type Point } from './game/chamber.ts'
 
 const cyan = '#39f2e1', heat = '#ff9f32', glass = '#031019'
 const circle = Math.PI * 2
@@ -8,7 +8,7 @@ type Flash = Cue & { age: number }
 
 export function renderer(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')!
-  const trail: Point[] = []
+  const trails = new Map<Ball, Point[]>()
   let flashes: Flash[] = []
 
   function arc(r: number, color: string, width: number, start = 0, end = circle) {
@@ -27,14 +27,17 @@ export function renderer(canvas: HTMLCanvasElement) {
   }
 
   function clear() {
-    trail.length = 0
+    trails.clear()
     flashes = []
   }
 
   function update(game: Game, cues: Cue[], dt: number) {
-    if (game.phase !== 'playing') trail.length = 0
-    else {
-      trail.push({ x: game.ball.x, y: game.ball.y })
+    if (game.phase !== 'playing') trails.clear()
+    for (const ball of trails.keys()) if (!game.balls.includes(ball)) trails.delete(ball)
+    if (game.phase === 'playing') for (const ball of game.balls) {
+      const trail = trails.get(ball) ?? []
+      trails.set(ball, trail)
+      trail.push({ x: ball.x, y: ball.y })
       if (trail.length > 11) trail.shift()
     }
     for (const flash of flashes) flash.age += dt
@@ -43,6 +46,7 @@ export function renderer(canvas: HTMLCanvasElement) {
   }
 
   function draw(game: Game) {
+    const halfSpan = shieldSpan(game)
     const width = canvas.clientWidth
     if (!width) return
     const pixels = Math.round(width * Math.min(2, devicePixelRatio))
@@ -86,6 +90,18 @@ export function renderer(canvas: HTMLCanvasElement) {
       ctx.fillRect(-6, -6, 12, 12)
       ctx.restore()
     }
+    for (const p of game.pickups) {
+      if (!p.active) continue
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      disc(center, pickupRadius, glass)
+      arc(pickupRadius, cyan, 3)
+      ctx.fillStyle = cyan
+      ctx.font = 'bold 26px system-ui'
+      ctx.textAlign = 'center'
+      ctx.fillText({ wide: 'W', slow: 'S', split: '+' }[p.kind], 0, 9)
+      ctx.restore()
+    }
     ctx.lineCap = 'round'
     const start = game.shield - halfSpan + .03, end = game.shield + halfSpan - .03
     ctx.shadowColor = cyan
@@ -108,14 +124,16 @@ export function renderer(canvas: HTMLCanvasElement) {
       }
       ctx.restore()
     }
-    trail.forEach((p, i) => {
+    for (const trail of trails.values()) trail.forEach((p, i) => {
       ctx.globalAlpha = i / 12
       disc(p, 2 + i * .48, heat)
     })
     ctx.globalAlpha = 1
     const radius = Math.max(ballRadius, 4.5 * size / width)
-    disc(game.ball, radius + 2, glass)
-    disc(game.ball, radius, '#f6fbf6')
+    for (const ball of game.balls) {
+      disc(ball, radius + 2, glass)
+      disc(ball, radius, '#f6fbf6')
+    }
   }
   return { draw, update, clear }
 }

@@ -15,9 +15,11 @@ test('three banks using only launch and clockwise key presses', () => {
     advance(game, 80)
     game.right = false
     advance(game, 156)
-    assert.equal(game.score, i * 100)
+    assert.equal(game.score, i * (i + 1) * 50)
   }
   assert.equal(game.phase, 'won')
+  assert.equal(game.balls.length, 1)
+  assert.ok(game.pickups.every(p => p.active))
   assert.equal(game.lives, 3)
   action(game)
   assert.deepEqual(game, chamber())
@@ -48,7 +50,7 @@ test('pause freezes play until explicit resume and drops held keys', () => {
   action(game)
   tick(game)
   assert.equal(game.shield, frozen.shield)
-  assert.ok(game.ball.y > frozen.ball.y)
+  assert.ok(game.balls[0].y > frozen.balls[0].y)
 })
 
 test('fast oblique crossing uses the wrapped contact, not the endpoint', () => {
@@ -56,20 +58,20 @@ test('fast oblique crossing uses the wrapped contact, not the endpoint', () => {
   action(game)
   game.shield = Math.PI * 2 - 0.04
   const p = polar(0.04, rim)
-  game.ball = { x: p.x - 50, y: p.y - 50, vx: 18000, vy: 18000 }
+  game.balls[0] = { x: p.x - 50, y: p.y - 50, vx: 18000, vy: 18000 }
   assert.deepEqual(tick(game).map(c => c.kind), ['return'])
-  assert.ok(Math.hypot(game.ball.x, game.ball.y) < rim)
-  assert.ok(game.ball.vx < 0)
+  assert.ok(Math.hypot(game.balls[0].x, game.balls[0].y) < rim)
+  assert.ok(game.balls[0].vx < 0)
   assert.equal(game.lives, 3)
 })
 
 test('swept target scores once, stays cleared after a miss', () => {
   const game = chamber()
   action(game)
-  game.ball = { x: 0, y: 0, vx: 0, vy: -24000 }
+  game.balls[0] = { x: 0, y: 0, vx: 0, vy: -24000 }
   assert.deepEqual(advance(game, 2).map(c => c.kind), ['target', 'miss'])
   action(game)
-  game.ball = { x: 0, y: 0, vx: 0, vy: -24000 }
+  game.balls[0] = { x: 0, y: 0, vx: 0, vy: -24000 }
   assert.deepEqual(tick(game), [])
   assert.equal(game.score, 100)
 })
@@ -80,7 +82,7 @@ test('the same incoming ball banks differently at center and either shoulder', (
     game.shield = Math.PI / 2 + offset
     action(game)
     advance(game, 110)
-    return game.ball
+    return game.balls[0]
   })
   assert.ok(returns[0].vx < -100)
   assert.ok(Math.abs(returns[1].vx) < 1e-8)

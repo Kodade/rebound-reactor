@@ -24,12 +24,12 @@ function enableAudio() {
   void audio.resume()
 }
 
-function tone(kind: Cue['kind']) {
+function tone({ kind, combo }: Cue) {
   if (!audio || muted) return
   const note = audio.createOscillator()
   const volume = audio.createGain()
   const now = audio.currentTime
-  note.frequency.value = { return: 440, miss: 146, target: 880 }[kind]
+  note.frequency.value = { return: 440 * 2 ** (combo / 6), miss: 146, target: 880 * 2 ** (combo / 6), pickup: 660 }[kind]
   note.frequency.exponentialRampToValueAtTime(note.frequency.value * (kind === 'miss' ? .5 : 1.5), now + .1)
   volume.gain.setValueAtTime(.075, now)
   volume.gain.exponentialRampToValueAtTime(.0001, now + .22)
@@ -38,10 +38,23 @@ function tone(kind: Cue['kind']) {
   note.stop(now + .23)
 }
 
+function powers() {
+  for (const p of game.pickups) {
+    const node = element(p.kind)
+    const seconds = p.kind === 'split' ? 0 : Math.ceil(game[p.kind] * step)
+    const split = p.kind === 'split' && game.balls.length > 1
+    const label = { wide: 'W Wide', slow: 'S Slow', split: '+ Split' }[p.kind]
+    node.textContent = split ? '2 balls' : seconds ? label + ' ' + seconds + 's' : label
+    node.classList.toggle('spent', !p.active && !seconds && !split)
+  }
+}
+
 function refresh() {
+  powers()
+  element('combo').textContent = game.combo ? '×' + game.combo : ''
   const { phase, lives, score, paused } = game
   const ended = phase === 'won' || phase === 'lost'
-  const missed = phase === 'ready' && lives < 3
+  const missed = game.missTicks > 0 && phase !== 'lost' && phase !== 'won'
   element('score').textContent = String(score).padStart(4, '0')
   element('lives').textContent = String(lives)
   document.querySelectorAll('i').forEach((bar, i) => bar.classList.toggle('empty', i >= lives))
@@ -49,7 +62,7 @@ function refresh() {
   overlay.querySelector('h2')!.textContent = paused ? 'Paused' : phase === 'won' ? 'Chamber clear' : 'Game over'
   status.classList.toggle('fault', !paused && (missed || phase === 'lost'))
   status.textContent = paused ? 'Run suspended' : missed ? '× Miss · Life lost' :
-    phase === 'lost' ? '× Out of lives' : phase === 'ready' ? 'Catch at six o’clock' : score / 100 + ' / 3 diamonds'
+    phase === 'lost' ? '× Out of lives' : phase === 'ready' ? 'Catch at six o’clock' : game.targets.filter(t => !t.active).length + ' / 3 diamonds'
   const label = paused ? 'Resume' : ended ? 'Retry' : phase === 'ready' ? 'Launch' : 'Pause'
   button.querySelector('span')!.textContent = label
   button.querySelector('use')!.setAttribute('href', '/icons/controls.svg#' + (ended ? 'restart' : label === 'Pause' ? 'pause' : 'play'))
@@ -156,16 +169,19 @@ function frame(now: number) {
   previous = now
   while (accumulator >= step) {
     accumulator -= step
+    const wasMiss = game.missTicks > 0
+    const wide = game.wide, slow = game.slow
     const cues = tick(game)
     if (!reduced) view.update(game, cues, step)
-    for (const cue of cues) tone(cue.kind)
-    if (cues.length) {
+    for (const cue of cues) tone(cue)
+    if (cues.length || (wasMiss && !game.missTicks)) {
       refresh()
       if (game.phase !== 'playing') {
         pointer = undefined
         button.focus({ preventScroll: true })
       }
-    }
+    } else if ((wide !== game.wide && game.wide % 120 === 0) ||
+               (slow !== game.slow && game.slow % 120 === 0)) powers()
   }
   view.draw(game)
 }
