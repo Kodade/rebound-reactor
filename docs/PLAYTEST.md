@@ -6,11 +6,33 @@ Run `npm ci` and `scripts/accept.sh` with Node 24. Start `npm run dev` and open 
 
 1. Choose Play. Leave the shield at its starting angle, centered near 5:32 on a clock face. Launch. The first bank at six o’clock sends the ball through the lower left diamond.
 2. After the catch, turn clockwise one third of a revolution. Put the shield center near 9:32 before the ball arrives at ten. Hold Right or D for about two thirds of a second, or drag to aim. Watch the short dark line at the center of the arc.
-3. After the second catch, turn clockwise another third to 1:32 for the two o’clock contact. The ball crosses the upper diamond en route and the lower right diamond on its final leg. Expect Chamber clear, 0300 and three lives.
+3. After the second catch, turn clockwise another third to 1:32 for the two o’clock contact. The ball crosses the upper diamond en route and the lower right diamond on its final leg. Expect Chamber clear, 0600, ×3 and three lives. All rings should remain available.
 4. Retry. Check for 0000, three lives, all diamonds and a stationary ball. Launch and hold D immediately through the first crossing. Repeat for three serves. Expect one life lost each time, then Game over. Retry again.
 5. During flight, switch windows and come back. Wait longer than a crossing. Check that Resume has focus and play stays frozen until activation. Repeat with sound muted and reduced effects enabled.
 
-## Browser observations · 2026-12-19
+## M2 pickup route · 2026-12-19
+
+1. Start fresh. Aim the dark shield mark just left of six, around 6:21. With the keyboard, tap Right while still on Launch. Line up the mark about two and a half ball diameters left of the stationary ball’s vertical centerline, then release and launch. The split window is tight. From the starting angle, 15–17 Right ticks (125–142 ms) collect + on the first bank. Aim for 16 ticks to reproduce the scores below. For touch, tap before launch at 43.2% of canvas width and 87.4% of its height, measured from the upper left. Leave the shield there.
+2. The first bank threads W, the lower-right diamond, S and +. At about 2.85 seconds look for 0100, ×1, two balls and both countdowns. Pause, wait and resume. The two balls travel toward opposite sides of twelve.
+3. Keep still. Around four seconds of flight the upper diamond has scored and the right ball has escaped. Expect 0300, ×2, two lives and one moving ball. By five seconds the second miss leaves one life, no combo and Launch. Timers hold between serves.
+4. Launch without moving. The miss message should disappear immediately. Slow expires before the last diamond earns 100 for a 0400 clear. Wide is still active with 244 ticks left (just over two seconds, displayed as 3s). Retry restores three rings, three diamonds, one stationary ball, 0000 and three lives.
+5. To skip the split, aim closer to six (about 6:15, 14 Right ticks from the initial position). The ball takes W and S and passes left of +. The angle is sensitive. Use the shield mark to adjust before launching.
+
+### Defend both balls
+
+Replay the 16-tick opening from a fresh launch. Count from tick 0 at 120 Hz and release each key between turns.
+
+1. Hold Right for 16 ticks at launch. Skip this turn if you already lined up the mark before launch.
+2. At tick 252 (2.10 s), hold Left for 94 ticks (0.78 s). Catch the first ball near the top right.
+3. At tick 462 (3.85 s), hold Left for 54 ticks (0.45 s). Catch the second ball on the left. Leave the shield there for a 0600 clear with ×3, three lives and both balls.
+
+### Evidence and gaps
+
+Headless Chrome 159.0.8154.108 with Playwright on the production build, muted, with a controlled animation clock. At 1280 × 720 the keyboard route used a 144 ms Right press after Launch. At 360 × 800 the touch route used an emulated tap at the position above with reduced effects. Both showed Wide 7s, Slow 5s and two balls before and after 1.5 seconds paused with Escape, then the scores, lives and retry state in steps 3–4. The original route also cleared at 0600 with three lives on both viewports using two 667 ms Right presses or taps at 9:32 and 1:32. These scripted checks do not establish human timing tolerance, audible pitch, physical touch behavior or hardware frame pacing.
+
+The Node traces also cover the optional 14-tick route, effect expiry, swept contacts and same-tick outcomes. Within a tick the original ball resolves first. A win or zero lives stops processing. A new split starts moving next tick. Earlier M1 observations below retain their original scores and dimensions.
+
+## M1 browser observations · 2026-12-19
 
 T3 preview on Air, using scripted browser events on the Vite development build. These are CSS viewport sizes.
 

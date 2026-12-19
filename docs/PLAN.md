@@ -4,7 +4,7 @@
 
 ## Current status
 
-M1 is playable locally. See the [repeatable first chamber playtest](PLAYTEST.md). M2 will introduce the decision to split the ball and defend multiple paths.
+M2 is playable locally. See the [first chamber and pickup routes](PLAYTEST.md) for combo scoring, timed effects and split-ball losses.
 
 ## Delivery order
 
@@ -29,7 +29,7 @@ Save versioned records locally. Verify empty, corrupt and older saves without ov
 
 ## Acceptance
 
-Run `scripts/accept.sh` in CI and locally. M1 checks the production build, control assets and gameplay traces. Expand coverage alongside each feature.
+Run `scripts/accept.sh` in CI and locally. M2 checks the production build, control assets, HUD and gameplay traces for the first chamber, combos and pickups. Expand coverage alongside each feature.
 
 **M1 regression cases** — Cover a hit spanning 0°/360°, an uncovered miss, a high-speed return and a retry with no leftover input or combo.
 

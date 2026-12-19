@@ -30,10 +30,13 @@
       </section>
       <section id="game" hidden aria-label="First chamber">
         <header>
-          <div><span class="label">Score</span><b id="score">0000</b></div>
+          <div><span class="label">Score</span><b id="score">0000</b> <b id="combo" aria-label="Combo"></b></div>
           <div><span class="label">Stage</span><b>01</b></div>
           <div><span class="label">Lives</span><b><i></i><i></i><i></i><span id="lives">3</span></b></div>
         </header>
+        <div id="powers">
+          <span id="wide"></span><span id="slow"></span><span id="split"></span>
+        </div>
         <div id="field">
           <canvas tabindex="0" aria-label="Chamber. Aim with arrows or drag. Space launches or pauses."></canvas>
           <div id="overlay" hidden><h2></h2></div>
@@ -50,7 +53,8 @@
       <footer>
         <h2>How to play</h2>
         <p>Press Space to launch, pause, resume or retry. Rotate with ← / → or A / D. Move the pointer or drag around the rim to aim.</p>
-        <p>Catch near the middle to return through the core. Catch near an end to cut across the chamber. Each diamond earns 100 points. Miss three times and the run ends.</p>
+        <p>Catch near the middle to return through the core. Catch near an end to cut across the chamber. Consecutive diamonds earn 100, 200 and 300 points. Each escape costs a life. Keep one ball in play to keep your combo. Zero lives ends the run.</p>
+        <p>Bank toward the lower right to collect the cyan rings. W widens the shield for eight seconds, S slows both paths for five seconds and + splits the ball. Steer past + to defend a single ball.</p>
         <p>Runs and settings last until you reload. No data leaves this game.</p>
         <nav><a href="https://github.com/Kodade/rebound-reactor">Source</a>
           <a href="https://github.com/Kodade/rebound-reactor/blob/main/CREDITS.md">Credits</a>
