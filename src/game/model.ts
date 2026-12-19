@@ -1,7 +1,3 @@
-// chamber.ts re-exports everything here plus:
-// chamber(stage = 1, rig: Rig = 'stock'): Game, tick(game: Game): Cue[], action(game: Game): void,
-// pause(game: Game): void, restart(game: Game, rig = game.rig): void, aim(game: Game, x: number): void,
-// chooseUpgrade(game: Game, index: number): void (zero based, enters next ready stage).
 // Set game.left/right for held keys. action launches, pauses, resumes or retries.
 // All positions are CENTERS in field pixels. All timers are ticks at 120 Hz.
 export const width = 800, height = 640, step = 1 / 120, finalStage = 10
@@ -37,11 +33,16 @@ export const upgrades = {
   twin: { label: 'Twin launch', description: 'Serve two balls after every launch.' },
   fuse: { label: 'Hot fuse', description: 'Extend blast radius by 40 px.' },
   repair: { label: 'Reserve', description: 'Gain one extra life.' },
-  coolant: { label: 'Coolant', description: 'Reduce ball speed by 10% for the run.' },
+  coolant: { label: 'Coolant', description: 'Reduce ball speed by 10%.' },
 }
 export type Upgrade = keyof typeof upgrades
 export type Phase = 'ready' | 'playing' | 'upgrade' | 'won' | 'lost'
+export type Mode = 'campaign' | 'endless'
+export type Difficulty = 'easy' | 'normal' | 'hard'
 export interface Game {
+  mode: Mode
+  difficulty: Difficulty
+  wave: number // absolute, while stage indexes the ten machines
   rig: Rig
   started: boolean
   net: boolean

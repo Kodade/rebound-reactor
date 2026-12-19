@@ -2,6 +2,15 @@
 
 [M6 · Progression and unlockable paddles](https://github.com/Kodade/rebound-reactor/issues/16) is in the public [v0.4.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0). [M5 · Visual polish](https://github.com/Kodade/rebound-reactor/issues/13) shipped in [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). The earlier [v0.2.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0) introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). M0–M3 are preserved in the [v0.1.0 release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) and its [playtest notes](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md).
 
+## [M7 · Replayability](https://github.com/Kodade/rebound-reactor/issues/19)
+
+In development against v0.4.0. See the [playtest checklist](PLAYTEST.md#m7-manual-checks).
+
+- Preserve Normal Campaign through nine drafts and both bosses. Verify Easy and Hard, pre-launch setup, retries and all four paddles.
+- Play Endless through waves 11 and 21. Check that rows shift down with wraparound and even cycles mirror the layout. Verify higher quotas, capped speed and core HP, score carryover and the life cap before Reserve. Keep three distinct offers even when a third Hot fuse is needed.
+- Verify six Best scores, personal stats and achievement progress across retries and offline reloads. Preserve prior saves and session play with blocked storage.
+- Check keyboard, pointer and touch on narrow phones, 360 × 800 and 1280 × 720. Require explicit resume and readable feedback with reduced effects.
+
 ## [M6 · Progression and unlockable paddles](https://github.com/Kodade/rebound-reactor/issues/16)
 
 Released in [v0.4.0](../README.md#play-the-release-build). Stock matches [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0).
@@ -31,4 +40,4 @@ Released in [v0.4.0](../README.md#play-the-release-build). Stock matches [v0.3.0
 
 Keep the 120 Hz simulation independent of the Canvas renderer. Use swept contacts in the 800 × 640 field and test moving surfaces, simultaneous hits and misses. Follow the [project instructions](../AGENTS.md) and [design guide](../DESIGN.md). Bundle runtime assets locally and maintain [credits](../CREDITS.md) and [MIT licensing](../LICENSE).
 
-Run [acceptance](../scripts/accept.sh) locally and in CI. Use the [playtest guide](PLAYTEST.md) to compare the production build with the simulation and record manual observations separately. Review the full diff against issue #16. Leave deployment and release out of M6.
+Run [acceptance](../scripts/accept.sh) locally and in CI. Use the [playtest guide](PLAYTEST.md) to compare the production build with the simulation and record manual observations separately. Review the full diff against issue #19. Leave deployment and release out of M7.

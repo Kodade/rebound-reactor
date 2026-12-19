@@ -14,10 +14,11 @@ function steer({ balls, paddle, laser }) {
 
 // Record held arrow directions and their durations in simulation ticks.
 // Chrome only gets this input sequence and expected HUD values.
-export function route() {
-  const game = chamber()
+export function route(mode = 'campaign') {
+  const game = chamber(1, 'stock', mode)
+  const count = mode === 'campaign' ? 10 : 20
   const stages = []
-  while (game.phase === 'ready' && stages.length < 10) {
+  while (game.phase === 'ready' && stages.length < count) {
     action(game)
     const turns = []
     let dodges = 0
@@ -30,13 +31,23 @@ export function route() {
       if (tick(game).some(cue => cue.kind === 'laser')) dodges++
     }
     const { stage, score, ticks, choices } = game
-    assert.equal(game.phase, stage === 10 ? 'won' : 'upgrade', 'stage ' + stage + ' tick ' + ticks)
+    assert.equal(game.phase, mode === 'campaign' && stage === 10 ? 'won' : 'upgrade', 'stage ' + stage + ' tick ' + ticks)
     assert.equal(game.lives, 3 + game.upgrades.filter(key => key === 'repair').length)
     const pick = ['twin', 'drill', 'fuse', 'rail', 'drive', 'repair', 'coolant'].find(key => choices.includes(key))
     const index = choices.indexOf(pick)
     stages.push({ lives: game.lives, stage, score, ticks, turns, dodges, index, label: upgrades[pick]?.label })
-    if (pick) chooseUpgrade(game, index)
+    if (pick) {
+      assert.equal(new Set(choices).size, 3)
+      chooseUpgrade(game, index)
+      if (stage === 10) {
+        assert.deepEqual(game.upgrades, [pick])
+        assert.equal(game.wave, stages.length + 1)
+        assert.equal(game.score, score)
+        assert.equal(game.lives, 3 + Number(pick === 'repair'))
+      }
+    }
   }
-  assert.equal(game.phase, 'won')
+  assert.equal(stages.length, count)
+  assert.equal(game.phase, mode === 'campaign' ? 'won' : 'ready')
   return stages
 }
