@@ -1,3 +1,5 @@
+![Rebound Reactor — a white ball ricochets off a cyan shield around the reactor core](assets/brand/repo-header.png)
+
 # Rebound Reactor
 
 Defend a circular reactor with a rotating shield and turn each ricochet into a chain reaction.
@@ -17,6 +19,8 @@ A single energy ball is easy to track until a split sends one fragment toward th
 4. Face a moving boss chamber every tenth stage. Introduce a new obstacle pattern in the following set.
 
 ## Feel and controls
+
+The [design guide](DESIGN.md) covers the game, landing page, typography and [share image](public/rebound-reactor-social.png).
 
 Aim for a black-glass cabinet with a cyan shield, a hot amber core and short light trails. Give every successful return a distinct note. Pitch rises with the combo. Keep flashes and shake optional.
 

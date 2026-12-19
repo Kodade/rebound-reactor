@@ -17,6 +17,8 @@ scripts/accept.sh
 
 ## Architecture
 
+Follow [DESIGN.md](DESIGN.md) for the approved art direction, existing assets, HUD and responsive layout.
+
 `index.html` hosts the page. `src/main.ts` owns rendering. Keep rules in `src/game/` with no DOM dependency. Use `tests/` for repeatable input traces.
 
 Keep ball position and velocity, shield angle, active targets and score in a fixed-step simulation. Store angles in radians. Test a swept crossing of the rim so a fast ball cannot tunnel through the shield. Apply one result per crossing.

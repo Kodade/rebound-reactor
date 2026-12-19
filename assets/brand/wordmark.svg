@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 754 212" width="754" height="212" role="img" aria-label="Rebound Reactor">
+<g transform="translate(45 0) skewX(-12)">
+<g fill="#F6FBF6" fill-rule="evenodd" transform="translate(0 0) scale(1.01871 1)">
+<path transform="translate(0)" d="M0 0H75L92 17V51L73 69L96 100H60L34 60V51H58L63 46V30L58 25H29V100H0Z"/>
+<path transform="translate(104)" d="M0 0H86L80 24H29V39H75V60H29V76H86L80 100H0Z"/>
+<path transform="translate(198)" d="M0 0H74L90 16V40L80 49L92 59V83L75 100H0ZM29 23V39H57L61 35V27L57 23ZM29 60V77H58L63 72V65L58 60Z"/>
+<path transform="translate(298)" d="M19 0H75L94 19V81L75 100H19L0 81V19ZM35 25L29 31V69L35 75H59L65 69V31L59 25Z"/>
+<path transform="translate(400)" d="M0 0H29V69L35 75H58L64 69V0H93V81L74 100H19L0 81Z"/>
+<path transform="translate(501)" d="M0 0H29L65 52V0H93V100H65L28 47V100H0Z"/>
+<path transform="translate(602)" d="M0 0H72L93 21V79L72 100H0ZM29 25V75H56L64 67V33L56 25Z"/>
+</g>
+<g fill="#39F2E1" fill-rule="evenodd" transform="translate(0 111) scale(0.99718 1)">
+<path transform="translate(0)" d="M0 0H75L92 17V51L73 69L96 100H60L34 60V51H58L63 46V30L58 25H29V100H0Z"/>
+<path transform="translate(104)" d="M0 0H86L80 24H29V39H75V60H29V76H86L80 100H0Z"/>
+<path transform="translate(198)" d="M0 100L29 0H74L103 100H72L68 83H34L30 100ZM40 61H62L51 21Z"/>
+<path transform="translate(309)" d="M19 0H75L93 18V39H64V31L58 25H35L29 31V69L35 75H58L64 69V61H93V82L75 100H19L0 81V19Z"/>
+<path transform="translate(410)" d="M0 0H94V26H62V100H32V26H0Z"/>
+<path transform="translate(512)" d="M19 0H75L94 19V81L75 100H19L0 81V19ZM35 25L29 31V69L35 75H59L65 69V31L59 25Z"/>
+<path transform="translate(614)" d="M0 0H75L92 17V51L73 69L96 100H60L34 60V51H58L63 46V30L58 25H29V100H0Z"/>
+</g></g>
+</svg>
