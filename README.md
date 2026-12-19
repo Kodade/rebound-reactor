@@ -10,7 +10,17 @@ Break through ten industrial chambers, dodge boss lasers and build a better padd
 
 The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
 
+**In development** · [M7 replayability](https://github.com/Kodade/rebound-reactor/issues/19) adds run setup, Endless and Records. The instructions below cover the [local build](#run-locally). For the release download, use the [v0.4.0 controls](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/README.md#play).
+
 ## Play
+
+Before the first launch, open **Run setup** (**M**), choose a mode and difficulty, then select **Apply settings**. The default **Campaign** on **Normal** plays like v0.4.0. Destroy the tenth core to win Campaign. **Endless** repeats the ten chambers until you run out of lives.
+
+| Difficulty | Starting lives | Ball speed before paddle and upgrades |
+| --- | --- | --- |
+| Easy | 4 | 85% |
+| Normal | 3 | 100% |
+| Hard | 2 | 115% |
 
 Position the cyan paddle and select **Launch**. A center catch helps aim toward a target. Catch near either end to bank sharply in that direction.
 
@@ -18,7 +28,7 @@ Position the cyan paddle and select **Launch**. A center catch helps aim toward 
 
 Watch for moving rows and rotating tips that deflect the ball. Dotted violet gates are open. They charge inward before turning solid and blocking the ball.
 
-On stages 5 and 10, the boss marks a firing lane at your position. Move the whole paddle hub clear of the stripe before the laser fires. Even touching the edge at ignition costs a life. Destroy the tenth core to win.
+On stages 5 and 10, the boss marks a firing lane at your position. Move the whole paddle hub clear of the stripe before the laser fires. Even touching the edge at ignition costs a life.
 
 | Action | Controls |
 | --- | --- |
@@ -27,11 +37,11 @@ On stages 5 and 10, the boss marks a firing lane at your position. Move the whol
 | Pause and restart | Escape pauses play. Choose **Restart run** from pause to start over. |
 | Choose an upgrade | Press 1, 2 or 3, tap a choice, or use Tab and Enter. |
 
-Opening **How to play** or leaving the window pauses active play. Resume explicitly. **Mute sound** and **Reduce effects** work independently. Reduced effects follows the system motion preference at startup.
+Opening **Records** (**R**), opening **How to play** or leaving the window pauses active play. Resume explicitly. **Mute sound** and **Reduce effects** work independently. Reduced effects follows the system motion preference at startup.
 
 ### Choose a paddle
 
-Before the first launch, open **Choose paddle** or press **P**. Click or tap an unlocked paddle, or use Tab and Enter. Check the selected name before serving. New unlocks become available next run. Losing a life or clearing a stage keeps your paddle.
+Before the first launch, open **Choose paddle** or press **P**. Click or tap an unlocked paddle, or use Tab and Enter. Check the selected name before serving. Earn unlocks in either mode on any difficulty and equip them next run. Losing a life or clearing a stage keeps your paddle.
 
 | Paddle | Unlock | Starting rail and effect |
 | --- | --- | --- |
@@ -51,7 +61,7 @@ Barge, Dart and Forge also get two drops that can work together. Both clear on l
 
 Each damaging hit raises the combo, including chain reactions. A brick hit earns 50 times the new combo and a core hit earns 200 times it. Keep one ball in play to hold the streak.
 
-Start with three lives. Losing the last ball in play or taking a laser hit costs one life. The combo, drops and temporary powers clear. Score, damage and run upgrades stay. Launch again if you have lives left. At zero lives the run ends.
+Losing the last ball in play or taking a laser hit costs one life. The combo, drops and temporary powers clear. Score, damage and run upgrades stay. Launch again if you have lives left. At zero lives the run ends.
 
 ### Between stages
 
@@ -65,9 +75,15 @@ After each of the first nine cores, choose one of three offers and launch again.
 | Twin launch | Serve two balls on every launch. |
 | Hot fuse | Reach more bricks with each blast. |
 | Reserve | Gain one life immediately. |
-| Coolant | Slow the balls for the rest of the run. |
+| Coolant | Slow the balls until the run or cycle ends. |
 
-Retry starts a fresh run without upgrades. You keep your unlocks and selected paddle. Reloading also resets settings.
+### Endless cycles
+
+Every wave requires one more brick than its Campaign stage. Wave 11 starts cycle 2, wave 21 starts cycle 3 and so on. Each cycle shifts the brick rows down one position from the previous cycle, wrapping the bottom row to the top. Even cycles also mirror the layout left to right. Drops travel with their bricks. Each completed cycle adds 5 percentage points to ball speed and 1 HP to each core, up to +25 points and +5 HP.
+
+After each tenth wave, choose from three fresh offers. Your pick replaces all previous upgrades. Keep your score and surviving lives up to the difficulty’s starting count. Reserve adds its life after that cap. If upgrade limits leave only two choices later in a cycle, a third level of Hot fuse fills the last slot.
+
+**Retry** and **Restart run** reset score, lives and upgrades while keeping mode, difficulty and paddle. Reloading returns to Normal Campaign with your saved paddle.
 
 ## Play the release build
 
@@ -92,11 +108,15 @@ npm run dev
 
 Open the URL printed by Vite. Run `scripts/accept.sh` in another terminal for type checks, tests and a production build. See the [playtest guide](docs/PLAYTEST.md) for the Chrome replay.
 
-## Offline play and Best
+## Records and offline play
+
+Open **Records** (**R**) to see Best for each mode and difficulty, runs started, Campaign wins including Hard wins, chambers cleared, bricks broken, drops caught, highest combo and furthest Endless wave. Only the first launch counts as a new run.
+
+Check progress toward eight achievements here. Clear your first chamber, reach a 20-hit combo, catch 25 drops, break 500 bricks, win Campaign, win on Hard, reach Endless wave 11 or clear 50 chambers. New awards appear on pause, between stages or at run end.
 
 Run `npm run build` and then `npm run preview`. Open the printed localhost URL, wait for the service worker to activate, then disconnect and reload the same URL normally. The development server skips worker registration. Clearing site data removes the cache and records.
 
-**Best** updates during play. The browser saves it per origin under `rebound-reactor.best` in local storage. The game preserves unfamiliar records and can use a spare `.v1` slot. If neither slot is writable, improvements last for this page session. The highest stage cleared and selected paddle use a separate record, `rebound-reactor.equipment`, with the same fallback rules. Reloading offline keeps saved equipment on the same origin. Runs stay on the device. No account, telemetry or game server is required.
+**Best** updates during play. Normal Campaign honors the existing `rebound-reactor.best`. The browser stores stats and scores in `rebound-reactor.records` and unlocks and selection in `rebound-reactor.equipment` on the same origin. Each save preserves unknown data and can use a spare `.v1` slot. If storage is blocked or full, progress lasts for the page session. No account, telemetry or game server is required.
 
 ## Contributing and license
 

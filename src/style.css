@@ -119,7 +119,6 @@ i { background: var(--heat); flex: 1; height: 1.15em }
 #lives, #stage, #quota { color: var(--heat) }
 #combo, #powers b, [role=status] { color: var(--light) }
 #powers b { font-size: 1.1em }
-.vents { height: 3cqw; background: repeating-linear-gradient(#040c11 0 .3cqw, #415864 .35cqw, transparent .46cqw .75cqw); margin: 0 .7em }
 .chamber strong, h2, .primary { text-transform: uppercase; font-weight: 900; line-height: 1.08 }
 .chamber strong { display: block; margin-top: .4em; font-size: 1.45em; overflow-wrap: anywhere }
 #quota { display: block; font-size: 1.65em; margin: .32em 0 }
@@ -177,7 +176,7 @@ nav { display: flex; gap: 1em }
 @container (width < 1080px) {
   aside { padding-inline: .65cqw }
   .kit { min-height: 0 }
-  .vents, #controls small { display: none }
+  #controls small { display: none }
   #options { grid-template-columns: 1fr 36px }
   button, .primary { min-height: 4.6cqw }
   .chamber strong { font-size: 1.23em }
@@ -209,7 +208,7 @@ nav { display: flex; gap: 1em }
     background: linear-gradient(110deg,#203846,#0c1a25 65%,#193340);
   }
   aside { display: contents }
-  aside::before, aside::after, header small, .vents, .kit small, #powers small, #controls small { display: none }
+  aside::before, aside::after, header small, .kit small, #powers small, #controls small { display: none }
   h1 img { width: min(100%, 190px) }
   .chamber { grid-area: 1 / 2; text-align: right }
   .chamber small { justify-content: end }
@@ -235,7 +234,7 @@ nav { display: flex; gap: 1em }
   #options { grid-template-columns: 1fr 48px 1fr; font-size: 1em }
   #effects { grid-column: auto }
   #options button, .primary { min-height: 48px }
-  #choices button { padding: .35em .7em }
+  #choices button { min-height: 44px; padding: .35em .7em }
 }
 @media (max-aspect-ratio: 6/5) and (max-height: 775px) {
   #game { width: min(100vw - 2 * var(--x), (100dvh - 270px - 2 * var(--y)) * 1.25); gap: 3px; padding-block: 4px; font-size: .75rem }
@@ -278,8 +277,7 @@ nav { display: flex; gap: 1em }
   #choices strong { display: inline; margin-right: .5em }
 }
 
-#paddle { width: 100%; color: var(--light) }
-#paddle:not([hidden]) + small { display: none }
+#paddle { width: 100%; color: var(--light); margin-bottom: .5em }
 #powers svg {
   width: 1em;
   height: 1em;
@@ -314,7 +312,7 @@ nav { display: flex; gap: 1em }
 #rigs [aria-pressed=true] em { color: var(--light) }
 @media (max-aspect-ratio: 6/5) {
   .kit { min-height: calc(40px + 1em + 2px); display: flex; align-items: center; justify-content: space-between; gap: .5em }
-  #paddle { order: 1; width: auto; min-height: 40px; padding-inline: 1em }
+  #paddle { order: 1; width: auto; min-height: 40px; margin: 0; flex-shrink: 0; padding-inline: .6em }
   #powers div { gap: .25em }
   #powers:has(div:nth-of-type(5):not([hidden])) div { flex-direction: column }
 }
@@ -324,4 +322,81 @@ nav { display: flex; gap: 1em }
     #powers div { margin-top: 0 }
     #paddle { min-height: 30px; margin-bottom: .4em }
   }
+}
+
+#settings { display: block; letter-spacing: .05em; color: var(--mist) }
+#run-tools { display: grid; gap: .5em }
+#setup, #achievement { color: var(--light) }
+#achievement { font-weight: 700 }
+#stage-label { letter-spacing: .06em }
+#stage { letter-spacing: 0 }
+.meters span { width: 1px; height: 1px; overflow: hidden }
+.meters svg { width: 0; aspect-ratio: 10/16 }
+#setup-dialog { width: min(94vw, 30rem); padding: clamp(.85rem, 4vw, 1.5rem) }
+#setup-title { font-size: clamp(1.15rem, 5vw, 1.5rem) }
+#setup-dialog p { margin-top: .55em; color: var(--mist); font-size: .9rem }
+#run-form { float: none; clear: both; padding-top: 1.2em }
+#run-form fieldset {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: .4em;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#run-form legend {
+  margin-bottom: .5em;
+  text-transform: uppercase;
+  font-size: .8rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+  color: var(--heat);
+}
+#run-form label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: .25em;
+  min-height: 48px;
+  padding: .75em .1em;
+  font-size: clamp(.84rem, 3.7vw, 1rem);
+  font-weight: 750;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--glass);
+  cursor: pointer;
+}
+#run-form input { position: absolute; opacity: 0 }
+#run-form label:has(:checked) {
+  background: #0a363d;
+  color: var(--light);
+  border-color: currentColor;
+  box-shadow: inset 0 -3px currentColor;
+}
+#run-form label:has(:focus-visible) { outline: 2px solid white; outline-offset: 2px }
+#run-form span { font-size: .8em; font-weight: 550; text-align: center; color: var(--mist) }
+#mode-info { margin-bottom: 1.25em }
+#run-form .primary { margin-top: 1.25em; min-height: 48px; font-size: 1rem }
+@media (max-aspect-ratio: 6/5) {
+  #run-tools { grid-column: 1/-1; display: flex }
+  #run-tools button { flex: 1; min-height: 40px }
+  #settings { font-size: .8em }
+  #stage { font-size: 1.16em }
+  #game { row-gap: clamp(3px, 1dvh, 9px) }
+}
+@media (aspect-ratio > 6/5) {
+  @container (width < 850px) {
+    #run-tools { gap: .25em }
+    #run-tools button { min-height: 30px }
+    #settings { letter-spacing: 0 }
+    #stage { font-size: 1em }
+  }
+}
+@container (width < 600px) {
+  #overlay { gap: .18em; font-size: 13px; line-height: 1.2; padding-inline: .25em }
+  #overlay h2 { font-size: 1.35em }
+  #choices { gap: .25em }
+  #choices strong { display: inline; margin-right: .4em }
 }

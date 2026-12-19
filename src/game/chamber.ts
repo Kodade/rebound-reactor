@@ -3,7 +3,7 @@ import { sweep } from './geometry.ts'
 import { coreOffset, machine, travelX } from './machines.ts'
 import {
   ballRadius, finalStage, height, pickupRadius, rigs, step, upgrades, width,
-  type Ball, type Brick, type Cue, type Game, type Point, type Rig, type Upgrade,
+  type Ball, type Brick, type Cue, type Difficulty, type Game, type Mode, type Point, type Rig, type Upgrade,
 } from './model.ts'
 export * from './model.ts'
 
@@ -11,18 +11,44 @@ const level = (g: Game, key: Upgrade) => g.upgrades.filter(k => k === key).lengt
 const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x))
 const contactY = (g: Game) => g.paddle.y - g.paddle.h / 2 - ballRadius
 
+const startingLives = { easy: 4, normal: 3, hard: 2 }
+const speedFactor = { easy: .85, normal: 1, hard: 1.15 }
+const completedCycles = (wave: number) => Math.floor((wave - 1) / finalStage)
+const pressure = (wave: number) => Math.min(5, completedCycles(wave))
+
 function launch(g: Game, direction: number): Ball {
-  const speed = (410 + 17 * (g.stage - 1)) * .9 ** level(g, 'coolant') * rigs[g.rig].speed
+  const factor = speedFactor[g.difficulty] + .05 * pressure(g.wave)
+  const speed = (410 + 17 * (g.stage - 1)) * factor * .9 ** level(g, 'coolant') * rigs[g.rig].speed
   return { x: g.paddle.x, y: contactY(g), vx: direction * speed * .24, vy: -speed * Math.sqrt(1 - .24 ** 2) }
 }
 
-export function chamber(stage = 1, rig: Rig = 'stock'): Game {
+export function chamber(stage = 1, rig: Rig = 'stock', mode: Mode = 'campaign', difficulty: Difficulty = 'normal'): Game {
+  return createWave(stage, rig, mode, difficulty)
+}
+
+function createWave(wave: number, rig: Rig, mode: Mode, difficulty: Difficulty): Game {
+  const stage = (wave - 1) % finalStage + 1
   const game: Game = {
     ...machine(stage, rig), rig, started: false, net: false, pierce: 0,
-    stage, phase: 'ready', paused: false, left: false, right: false,
-    lives: 3, score: 0, combo: 0, ticks: 0, wide: 0, slow: 0, missTicks: 0,
+    mode, difficulty, wave, stage, phase: 'ready', paused: false, left: false, right: false,
+    lives: startingLives[difficulty], score: 0, combo: 0, ticks: 0, wide: 0, slow: 0, missTicks: 0,
     paddle: { x: width / 2, y: 596, w: rigs[rig].width, h: 18 },
     balls: [], pickups: [], laser: null, upgrades: [], choices: [],
+  }
+  if (mode === 'endless') {
+    game.required++
+    game.remaining = game.required
+    game.core.maxHp += pressure(wave)
+    game.core.hp = game.core.maxHp
+    const cycles = completedCycles(wave)
+    if (cycles > 0) {
+      // Rotate whole rows onto existing rails, keeping each drop with its brick.
+      const rows = [...new Set(game.bricks.map(brick => brick.y))]
+      for (const brick of game.bricks) {
+        brick.y = rows[(rows.indexOf(brick.y) + cycles) % rows.length]
+        if (cycles % 2 === 1) brick.x = width - brick.x
+      }
+    }
   }
   game.balls = [launch(game, 1)]
   return game
@@ -45,8 +71,8 @@ export function pause(g: Game) {
   g.left = g.right = false
 }
 
-export function restart(g: Game, rig = g.rig) {
-  Object.assign(g, chamber(1, rig))
+export function restart(g: Game, rig = g.rig, mode = g.mode, difficulty = g.difficulty) {
+  Object.assign(g, chamber(1, rig, mode, difficulty))
 }
 
 export function action(g: Game) {
@@ -63,9 +89,11 @@ export function action(g: Game) {
 export function chooseUpgrade(g: Game, index: number) {
   const key = g.choices[index]
   if (g.phase !== 'upgrade' || !Number.isInteger(index) || !key) return
-  Object.assign(g, chamber(g.stage + 1, g.rig), {
+  const fresh = g.stage === finalStage
+  const lives = fresh ? Math.min(g.lives, startingLives[g.difficulty]) : g.lives
+  Object.assign(g, createWave(g.wave + 1, g.rig, g.mode, g.difficulty), {
     started: true,
-    lives: g.lives + Number(key === 'repair'), score: g.score, upgrades: [...g.upgrades, key],
+    lives: lives + Number(key === 'repair'), score: g.score, upgrades: fresh ? [key] : [...g.upgrades, key],
   })
   resize(g)
   g.balls = [launch(g, 1)]
@@ -80,15 +108,18 @@ function clearPowers(g: Game) {
 
 function complete(g: Game) {
   clearPowers(g)
-  g.phase = g.stage === finalStage ? 'won' : 'upgrade'
+  g.phase = g.mode === 'campaign' && g.stage === finalStage ? 'won' : 'upgrade'
   g.left = g.right = false
   g.laser = null
   if (g.phase === 'won') return
   const caps = { rail: 3, drive: 2, drill: 2, twin: 1, fuse: 2, repair: 9, coolant: 2 }
-  const pool = (Object.keys(upgrades) as Upgrade[]).filter(key => level(g, key) < caps[key])
+  const pool = (Object.keys(upgrades) as Upgrade[]).filter(key => g.stage === finalStage || level(g, key) < caps[key])
+  // Only later Endless cycles have a tenth pick. If the first nine capped
+  // all five cheaper upgrades, offer one extra blast radius increase.
+  if (pool.length === 2) pool.push('fuse')
   // Reproducible draft, with score and prior picks varying the offers across runs.
   for (let i = 0; i < 3; i++) {
-    const index = (g.stage * 17 + Math.floor(g.score / 50) + i * 5) % pool.length
+    const index = (g.wave * 17 + Math.floor(g.score / 50) + i * 5) % pool.length
     g.choices.push(...pool.splice(index, 1))
   }
 }

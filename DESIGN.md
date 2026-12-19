@@ -30,6 +30,8 @@ Center a 16∶9 landscape cabinet. Give each instrument panel 16% of the width a
 
 On narrow screens, place stage, scores, lives, combo and objective above the field. Put a drag strip directly below the paddle so a thumb can steer without obscuring the catch. Stack powers, upgrades and actions below it. Respect safe areas and dynamic viewport height.
 
+Keep mode, difficulty and the matching Best visible. In Endless, show the absolute wave and cycle alongside the chamber identity. Offer Run setup and paddle selection before the first launch. Keep Records scrollable on narrow phones, with text for goals, progress and earned status. Announce achievements on pause, between stages or at run end so the ball stays clear.
+
 ## Chamber and reactor
 
 Give each chamber a distinct silhouette, from the Warden’s vault door to interlocking gears. Dim the center and catch zone. Cache the active bay at canvas resolution and rebuild it on stage or size changes. Cache each reactor housing by model and each brick face by material, size and damage. Draw all scenery locally in Canvas 2D.
@@ -56,4 +58,4 @@ Use local system fonts. Keep real text behind seven-segment Score and Best displ
 
 ## Visual checks
 
-Follow the [playtest guide](docs/PLAYTEST.md) at 360 × 800 and 1280 × 720. Check ball visibility over bright machinery, the laser warning, touch clearance, keyboard focus and all three upgrade buttons. Inspect the header at narrow widths, the share card at feed size and the icon at 16 and 32 px.
+Follow the [playtest guide](docs/PLAYTEST.md) at 320 × 568, 360 × 800 and 1280 × 720. Check ball visibility over bright machinery, the laser warning, touch clearance, keyboard focus and all three upgrade buttons. Inspect the header at narrow widths, the share card at feed size and the icon at 16 and 32 px.

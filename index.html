@@ -44,8 +44,7 @@
         </div>
         <div class="glass kit">
           <button id="paddle" aria-haspopup="dialog" aria-keyshortcuts="P">Choose paddle</button>
-          <small>Run equipment</small>
-          <div id="loadout"></div>
+          <div><small id="settings"></small><div id="loadout"></div></div>
         </div>
       </aside>
 
@@ -55,6 +54,7 @@
         <div id="overlay" hidden>
           <h2></h2>
           <p id="earned" aria-live="polite" hidden></p>
+          <p id="achievement" aria-live="polite" hidden></p>
           <div id="choices" hidden>
             <p>Choose one for this run</p>
             <button></button><button></button><button></button>
@@ -65,7 +65,7 @@
 
       <aside class="starboard">
         <div class="chamber">
-          <small>Stage <b id="stage"></b></small>
+          <small><span id="stage-label">Stage</span> <b id="stage"></b></small>
           <strong id="name"></strong>
         </div>
         <div class="glass objective">
@@ -74,7 +74,10 @@
           <div class="gauge"><div></div></div>
           <p role="status"></p>
         </div>
-        <div class="vents"></div>
+        <div id="run-tools">
+          <button id="setup" aria-haspopup="dialog" aria-keyshortcuts="M">Run setup</button>
+          <button id="records" aria-haspopup="dialog" aria-keyshortcuts="R">Records</button>
+        </div>
         <div id="controls">
           <button id="action" class="primary"><svg><use/></svg><span></span></button>
           <small>Space / Enter</small>
@@ -86,6 +89,27 @@
         </div>
       </aside>
     </main>
+    <dialog id="records-dialog" aria-labelledby="records-title"></dialog>
+    <dialog id="setup-dialog" aria-labelledby="setup-title">
+      <form method="dialog"><button aria-label="Cancel setup"><svg><use href="/icons/controls.svg#close"/></svg></button></form>
+      <h2 id="setup-title">Run setup</h2>
+      <p>Settings lock at first launch.</p>
+      <form id="run-form" method="dialog">
+        <fieldset>
+          <legend>Mode</legend>
+          <label><input type="radio" name="mode" value="campaign">Campaign</label>
+          <label><input type="radio" name="mode" value="endless">Endless</label>
+        </fieldset>
+        <p id="mode-info" aria-live="polite"></p>
+        <fieldset>
+          <legend>Difficulty</legend>
+          <label><input type="radio" name="difficulty" value="easy">Easy<span>4 lives<br>85% speed</span></label>
+          <label><input type="radio" name="difficulty" value="normal">Normal<span>3 lives<br>100% speed</span></label>
+          <label><input type="radio" name="difficulty" value="hard">Hard<span>2 lives<br>115% speed</span></label>
+        </fieldset>
+        <button class="primary" value="apply">Apply settings</button>
+      </form>
+    </dialog>
     <dialog id="picker" aria-labelledby="picker-title">
       <form method="dialog"><button aria-label="Close paddle selection"><svg><use href="/icons/controls.svg#close"/></svg></button></form>
       <h2 id="picker-title">Choose paddle</h2>
@@ -97,14 +121,16 @@
       <form method="dialog"><button aria-label="Close instructions" autofocus><svg><use href="/icons/controls.svg#close"/></svg></button></form>
       <h2 id="manual">How to play</h2>
       <p><b>Space or Enter</b> launches, pauses or resumes from the field. Escape pauses. Use Tab and Enter for controls. Restart a run from pause.</p>
+      <p><b>Run setup (M)</b> sets mode and difficulty before launch. Campaign ends after ten chambers. Endless repeats them until defeat. Each extra cycle adds 5% of base speed and 1 core HP, up to 25% and 5 HP. Keep your score and remaining lives up to your starting count, then pick one new upgrade to replace the old set.</p>
+      <p><b>Records (R)</b> shows personal stats, achievements and a separate Best for each mode and difficulty. Close it and press Resume to continue a paused run.</p>
       <p><b>Choose paddle</b> or press P before the first launch. Tab to a paddle and press Enter, or tap it. Retry or restart to switch.</p>
       <p><b>Steer</b> with ← / → or A / D. Click or drag to aim before launch. During play, move the mouse or drag horizontally. Drag below the paddle to keep it visible. Catch near the center for an assisted shot toward a brick or exposed core. Bank off the ends for a sharper angle.</p>
       <p><b>Brick quota</b> shows bricks destroyed out of the number needed. Reach the quota and the remaining bricks disappear. Hit the exposed core until it breaks. Chain hits for a higher score.</p>
       <p><b>Keep one ball in play.</b> A miss costs a life only when the last ball falls. Rotating tips deflect shots. Gates cycle open and closed, bouncing shots while closed.</p>
       <p><b>Boss lasers</b> target the paddle hub. Move the hub out of the warning lane before the laser fires.</p>
-      <p><b>Catch drops</b> for a wider paddle, slower shots or extra balls. After each chamber, tap an upgrade or press 1, 2 or 3. Upgrades last for this run.</p>
+      <p><b>Catch drops</b> for a wider paddle, slower shots or extra balls. After each chamber, tap an upgrade or press 1, 2 or 3. Upgrades last through the current cycle.</p>
       <p><b>Unlocked paddles</b> add two drops. Net saves one missed ball, holds one charge and cannot stop lasers. Pierce destroys bricks without bouncing for 6 seconds. Catch it again to reset the timer. Cores, walls and hardware still deflect shots. Both powers expire on life loss or chamber clear.</p>
-      <p>Best, unlocked paddles and your selection stay in this browser when storage is available. Reloading resets the run and settings.</p>
+      <p>Records and paddle selection stay in this browser when storage is available. Retry and restart keep your settings. Reload starts a new Normal Campaign.</p>
       <nav><a href="https://github.com/Kodade/rebound-reactor">Source</a>
         <a href="https://github.com/Kodade/rebound-reactor/blob/main/CREDITS.md">Credits</a>
         <a href="https://github.com/Kodade/rebound-reactor/blob/main/LICENSE">MIT license</a></nav>

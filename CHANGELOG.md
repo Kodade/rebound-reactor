@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- [M7](https://github.com/Kodade/rebound-reactor/issues/19) adds Easy and Hard alongside Normal. Campaign on Normal keeps the v0.4.0 rules.
+- Endless repeats ten chambers until defeat. Carry score and surviving lives into tougher cycles with fresh upgrades.
+- Records tracks six personal bests, lifetime stats and eight achievements locally. Existing Best counts toward Normal Campaign. Saved paddles carry over.
+
 ## 0.4.0 · 2026-12-19
 
 Download `rebound-reactor-v0.4.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.4.0) and serve it locally as the [v0.4.0 README](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/README.md#play-the-release-build) describes. There is no hosted version.

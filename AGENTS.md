@@ -1,6 +1,6 @@
 # Rebound Reactor
 
-Demolish ten reactor chambers with a horizontal paddle, falling power-ups and run upgrades. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M6 issue #16](https://github.com/Kodade/rebound-reactor/issues/16) and current source.
+Demolish ten reactor chambers with a horizontal paddle, falling power-ups and run upgrades. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M7 issue #19](https://github.com/Kodade/rebound-reactor/issues/19) and current source.
 
 ## Local workflow
 
@@ -25,7 +25,7 @@ Simulate at 120 Hz in an 800 × 640 field with the origin at the upper left and 
 
 ## Review
 
-- Cover fast paddle returns, moving contacts, last-ball loss, boss attacks, upgrades and retry with no leftover input or combo. Keep the ten-stage replay deterministic and require explicit resume after focus loss.
+- Cover fast paddle returns, moving contacts, last-ball loss, boss attacks, upgrades and retry with no leftover input or combo. Preserve the v0.4.0 Normal Campaign replay, test multiple Endless cycles and all six Best scores, and require explicit resume after focus loss.
 - Extend `scripts/accept.sh` as behavior lands. Keep checks reproducible on a clean clone.
 - Record actual devices, resolution, performance and playtest observations separately from automated results.
 - Preserve single-player offline operation, local saves and MIT distribution. Keep runtime assets local and record their provenance.

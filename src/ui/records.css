@@ -1,0 +1,113 @@
+#records-dialog {
+  width: min(54rem, 100vw - 2 * var(--x) - 1rem);
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--y) - 1rem);
+  padding: 0;
+  overflow: hidden;
+  background: var(--glass);
+  color: #f6fbf6;
+  box-shadow: 0 1rem 4rem #000b;
+  font-variant-numeric: tabular-nums;
+}
+#records-dialog[open] { display: flex; flex-direction: column }
+#records-dialog form {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .6rem 1rem;
+  border-bottom: 1px solid var(--edge);
+  background: linear-gradient(#234353, #0c202d);
+}
+#records-dialog h2 { font-size: 1.45rem }
+#records-dialog form::after {
+  content: '';
+  flex: 1;
+  height: .7rem;
+  background: repeating-linear-gradient(-60deg, #031019 0 5px, transparent 5px 9px);
+}
+#records-dialog button { order: 1; min-height: 48px; color: var(--light) }
+#records-dialog .log {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  outline-offset: -3px;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+#records-dialog :is(.summary, ul, dl) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  gap: .5rem;
+}
+#records-dialog .summary { gap: 1rem; margin-bottom: 1rem }
+#records-dialog :is(h3, caption) {
+  margin: 0 0 .5rem;
+  color: var(--light);
+  text-align: left;
+  font-size: .82rem;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+#records-dialog h3 span { float: right; color: var(--heat); letter-spacing: .03em }
+#records-dialog dl { gap: 0 1.5rem }
+#records-dialog dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .35rem;
+  padding: .35rem 0;
+  border-bottom: 1px solid #223946;
+}
+#records-dialog dt, #records-dialog thead { color: var(--mist) }
+#records-dialog dd { font-weight: 750; margin: 0 }
+#records-dialog table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #0d2331;
+  text-align: right;
+}
+#records-dialog :is(th, td) { padding: .35rem .55rem }
+#records-dialog th:first-child { width: 28%; text-align: left; text-transform: capitalize }
+#records-dialog tr { border-bottom: 1px solid #284654 }
+#records-dialog td { font: bold 1.05em ui-monospace, monospace; color: var(--heat) }
+#records-dialog li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: .8rem;
+  padding: .7rem;
+  align-items: center;
+  background: linear-gradient(110deg, #142e3d, #0a1a26);
+  border: 1px solid #365361;
+  color: var(--mist);
+}
+#records-dialog li.earned {
+  color: var(--heat);
+  border-color: #84613b;
+  background: linear-gradient(110deg, #372817, #101f29 52%);
+}
+#records-dialog li svg { width: 100% }
+#records-dialog h4 { margin: 0; font-size: 1rem; color: #f6fbf6 }
+#records-dialog p { margin: 0; color: var(--mist) }
+#records-dialog .meter {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-top: .35rem;
+  font-size: .78rem;
+  font-weight: 750;
+}
+#records-dialog .meter span { text-transform: uppercase; letter-spacing: .05em }
+#records-dialog progress { flex: 1; width: 0; height: .75rem; accent-color: var(--light) }
+#records-dialog .earned progress { accent-color: var(--heat) }
+@media (max-width: 44rem) {
+  #records-dialog :is(.summary, ul) { grid-template-columns: 1fr }
+  #records-dialog :is(form, .log) { padding: .65rem }
+  #records-dialog button { padding-inline: .65rem }
+  #records-dialog dl { column-gap: 1.2rem }
+  #records-dialog :is(th, td) { padding-inline: .3rem }
+  #records-dialog li { gap: .6rem; grid-template-columns: 2.5rem 1fr }
+}

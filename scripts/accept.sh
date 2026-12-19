@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 
 npm run lint
 npm test
+node --test tests/endless.mjs
 npm run build
 test -s dist/index.html
 test -s dist/rebound-worker.js
@@ -19,7 +20,7 @@ grep -q 'id="best"' dist/index.html
 grep -q 'id="combo"' dist/index.html
 grep -q 'id="powers"' dist/index.html
 grep -q 'id="game"' dist/index.html
-for id in action restart choices loadout controls sound effects paddle picker rigs earned net pierce; do
+for id in action restart choices loadout controls sound effects paddle picker rigs earned net pierce setup setup-dialog records records-dialog achievement; do
   grep -Fq "id=\"$id\"" dist/index.html
 done
 echo "accept: ok"

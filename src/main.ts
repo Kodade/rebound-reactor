@@ -1,4 +1,6 @@
-import { localBest } from './best.ts'
+import { achievements, localRecords } from './records.ts'
+import { showRecords } from './ui/records.ts'
+import { showSetup } from './ui/setup.ts'
 import { localEquipment } from './equipment.ts'
 import { showPaddles, unlocked } from './ui/picker.ts'
 import { rigs, action, aim, chamber, chooseUpgrade, pause, restart, tick } from './game/chamber.ts'
@@ -12,7 +14,8 @@ const field = element('field')
 const view = renderer(canvas)
 const equipment = localEquipment(() => window.localStorage)
 const game = chamber(1, equipment.read().selected)
-const best = localBest(() => window.localStorage)
+const records = localRecords(() => window.localStorage)
+const announced = new Set(achievements(records.read()).filter(a => a.value >= a.goal).map(a => a.id))
 const button = element('action')
 const reset = element('restart')
 const sound = element('sound')
@@ -25,9 +28,14 @@ const options = Array.from(choices.querySelectorAll('button'))
 const manual = element('help-dialog') as HTMLDialogElement
 const picker = element('picker') as HTMLDialogElement
 const paddle = element('paddle')
+const setup = element('setup')
+const setupDialog = element('setup-dialog') as HTMLDialogElement
+const recordsDialog = element('records-dialog') as HTMLDialogElement
+const modalOpen = () => manual.open || picker.open || setupDialog.open || recordsDialog.open
 let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 let pointer: number | undefined
 let displayedScore = -1
+let displayedBest = -1
 let previous = performance.now()
 let accumulator = 0
 const held = new Set<string>()
@@ -53,7 +61,11 @@ function instruments() {
   if (displayedScore !== score) {
     displayedScore = score
     display('score', score)
-    display('best', best(score))
+  }
+  const best = records.best(game)
+  if (displayedBest !== best) {
+    displayedBest = best
+    display('best', best)
   }
   if (element('lives').textContent !== String(lives)) {
     write(element('lives'), String(lives))
@@ -97,13 +109,18 @@ function transition(focus = true) {
   const ended = phase === 'lost' || phase === 'won'
   const playing = !paused && phase === 'playing'
   if (!paused && phase === 'ready') view.clear()
-  write(element('stage'), String(stage).padStart(2, '0') + ' / ' + finalStage)
+  if (paused) records.flush()
+  const endless = game.mode === 'endless'
+  const cycle = Math.ceil(game.wave / finalStage)
+  write(element('settings'), game.mode + ' · ' + game.difficulty)
+  write(element('stage-label'), endless ? 'Wave ' + game.wave : 'Stage')
+  write(element('stage'), endless ? 'Cycle ' + cycle : String(stage).padStart(2, '0') + ' / ' + finalStage)
   write(element('name'), (game.boss ? 'Boss · ' : '') + game.name)
   const kit = [...new Set(game.upgrades)].map(key => {
     const count = game.upgrades.filter(k => k === key).length
     return upgrades[key].label + (count > 1 ? ' ×' + count : '')
   })
-  paddle.hidden = game.started
+  setup.hidden = paddle.hidden = game.started
   const rig = rigs[game.rig].label
   write(element('loadout'), kit.length ? [rig, ...kit].join(' · ') : rig + ' paddle')
   for (const key of ['net', 'pierce']) element(key).parentElement!.hidden = game.rig === 'stock'
@@ -117,10 +134,26 @@ function transition(focus = true) {
       write(earned, names + ' unlocked · Equip next run')
     }
   }
+  const notice = element('achievement')
+  notice.hidden = true
+  if (selecting || ended || paused) {
+    const fresh = achievements(records.read()).filter(a => a.value >= a.goal && !announced.has(a.id))
+    if (fresh.length) {
+      fresh.forEach(a => announced.add(a.id))
+      write(notice, 'Earned · ' + fresh.map(a => a.label).join(' · '))
+      notice.hidden = false
+    }
+  }
   overlay.hidden = !paused && !ended && !selecting
   write(overlay.querySelector('h2')!, paused ? 'Paused' : selecting ? 'Chamber clear' : phase === 'won' ? 'Plant demolished' : 'Game over')
   reset.hidden = !paused
   choices.hidden = !selecting
+  if (selecting) {
+    const lives = Math.min(game.lives, { easy: 4, normal: 3, hard: 2 }[game.difficulty])
+    write(choices.querySelector('p')!, endless && stage === finalStage
+      ? `Keep score and ${lives} ${lives === 1 ? 'life' : 'lives'}. Pick one to replace all upgrades for cycle ${cycle + 1}.`
+      : endless ? 'Choose one for this cycle' : 'Choose one for this run')
+  }
   if (selecting) game.choices.forEach((key, i) => {
     const { label, description } = upgrades[key]
     const title = document.createElement('strong')
@@ -138,29 +171,67 @@ function transition(focus = true) {
 }
 
 function activate() {
-  if (manual.open || picker.open || game.phase === 'upgrade') return
+  if (modalOpen() || game.phase === 'upgrade') return
   enableAudio()
+  if (game.phase === 'lost' || game.phase === 'won') records.flush()
+  const firstLaunch = !game.started
   action(game)
+  if (firstLaunch && game.started) records.start(game)
   transition()
 }
 button.onclick = activate
+setup.onclick = () => {
+  if (!steerable() || game.started) return
+  release()
+  showSetup(setupDialog, game.mode, game.difficulty, (mode, difficulty) => {
+    const x = game.paddle.x
+    records.flush()
+    restart(game, game.rig, mode, difficulty)
+    aim(game, x)
+    transition()
+  })
+}
+function refreshRecords() {
+  records.refresh()
+  instruments()
+  if (recordsDialog.open) {
+    const log = recordsDialog.querySelector('.log')!
+    const focused = document.activeElement === log
+    const scroll = log.scrollTop
+    showRecords(recordsDialog, records.read())
+    const next = recordsDialog.querySelector<HTMLElement>('.log')!
+    next.scrollTop = scroll
+    if (focused) next.focus({ preventScroll: true })
+    else recordsDialog.querySelector('button')!.focus({ preventScroll: true })
+  }
+}
+
+element('records').onclick = () => {
+  suspend()
+  refreshRecords()
+  showRecords(recordsDialog, records.read())
+}
 paddle.onclick = () => {
   if (!steerable() || game.started) return
   release()
   showPaddles(picker, game.rig, equipment.read().cleared, key => {
     const x = game.paddle.x
+    records.flush()
     restart(game, equipment.select(key).selected)
     aim(game, x)
     transition()
   })
 }
 reset.onclick = () => {
+  records.flush()
   restart(game)
   transition()
 }
 options.forEach((option, index) => {
   option.onclick = () => {
     chooseUpgrade(game, index)
+    // Count the new wave even if the player leaves before serving.
+    records.observe(game, [])
     transition()
   }
 })
@@ -193,22 +264,30 @@ element('help').onclick = () => {
   suspend()
   manual.showModal()
 }
-manual.onclose = () => {
+manual.onclose = recordsDialog.onclose = setupDialog.onclose = picker.onclose = () => {
+  if (modalOpen()) return
   previous = performance.now()
   const control = game.phase === 'upgrade' ? options[0] : button
   control.focus({ preventScroll: true })
 }
+window.addEventListener('pagehide', () => records.flush())
 window.addEventListener('blur', suspend)
-document.addEventListener('visibilitychange', () => { if (document.hidden) suspend() })
+window.addEventListener('focus', refreshRecords)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) suspend()
+  else refreshRecords()
+})
 
 function steerable() {
-  return !manual.open && !picker.open && !game.paused && (game.phase === 'playing' || game.phase === 'ready')
+  return !modalOpen() && !game.paused && (game.phase === 'playing' || game.phase === 'ready')
 }
 
 function key(event: KeyboardEvent) {
   const down = event.type === 'keydown'
   const code = event.code
-  if (manual.open || picker.open || (down && (event.altKey || event.ctrlKey || event.metaKey))) return
+  if (modalOpen() || (down && (event.altKey || event.ctrlKey || event.metaKey))) return
+  if (code === 'KeyM' && down && !event.repeat && !game.started) setup.click()
+  if (code === 'KeyR' && down && !event.repeat) element('records').click()
   if (code === 'KeyP' && down && !event.repeat && !game.started) paddle.click()
   if (code === 'Escape' && down) suspend()
   if (['Space','Enter','NumpadEnter'].includes(code)) {
@@ -255,7 +334,7 @@ field.onlostpointercapture = field.onpointercancel = field.onpointerup = event =
 
 function frame(now: number) {
   requestAnimationFrame(frame)
-  if (!reduced && !manual.open && (game.phase === 'upgrade' || game.phase === 'won')) {
+  if (!reduced && !modalOpen() && (game.phase === 'upgrade' || game.phase === 'won')) {
     view.settle(game, Math.max(0, (now - previous) / 1000))
     previous = now
     return
@@ -267,6 +346,7 @@ function frame(now: number) {
     accumulator -= step
     const phase = game.phase
     const cues = tick(game)
+    if (phase === 'playing') records.observe(game, cues)
     if (!reduced) view.update(game, cues, step)
     for (const cue of cues) tone(cue)
     if (phase !== game.phase) return transition()

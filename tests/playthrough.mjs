@@ -3,15 +3,17 @@ import assert from 'node:assert/strict'
 import { route } from './route.mjs'
 const { chromium } = await import(process.argv[2])
 const stages = route()
+const endless = route('endless').slice(0, 11)
 const browser = await chromium.launch({ channel: 'chrome' })
 const timeout = setTimeout(() => {
   console.error('Production replay timed out')
   process.exit(1)
-}, 120_000)
+}, 240_000)
 try {
   console.log(browser.version())
-  for (const viewport of [{ width: 360, height: 800 }, { width: 1280, height: 720 }]) {
-    const page = await browser.newPage({ viewport, hasTouch: viewport.width === 360, reducedMotion: 'no-preference' })
+  for (const viewport of [{ width: 320, height: 640 }, { width: 360, height: 800 }, { width: 1280, height: 720 }]) {
+    const hasTouch = viewport.width < 600
+    const page = await browser.newPage({ viewport, hasTouch, reducedMotion: 'no-preference' })
     page.on('pageerror', error => { throw error })
     await page.addInitScript(() => {
       let now = 0
@@ -41,10 +43,25 @@ try {
       const rect = await control.boundingBox()
       const x = rect.x + rect.width / 2
       const y = rect.y + rect.height / 2
-      if (viewport.width === 360) await page.touchscreen.tap(x, y)
+      if (hasTouch) await page.touchscreen.tap(x, y)
       else await page.mouse.click(x, y)
     }
+    const play = async ({ turns, score: expected, lives, stage }) => {
+      await click('action')
+      for (const [direction, duration] of turns) {
+        const key = direction < 0 ? 'ArrowLeft' : 'ArrowRight'
+        if (direction) await page.keyboard.down(key)
+        await advance(duration)
+        if (direction) await page.keyboard.up(key)
+      }
+      assert.equal(await score(), expected, 'stage ' + stage)
+      assert.equal(await value('lives'), String(lives))
+      assert.equal(await value('score'), await value('best'))
+    }
     const checkLockedRun = async () => {
+      assert.ok(await page.locator('#setup').isHidden())
+      await page.keyboard.press('m')
+      assert.ok(await page.locator('#setup-dialog').isHidden())
       assert.ok(await page.locator('#paddle').isHidden())
       await page.keyboard.press('p')
       assert.ok(await page.locator('#picker').isHidden())
@@ -78,18 +95,14 @@ try {
     assert.equal(await score(), 0)
     assert.equal(await value('action'), 'Launch')
 
-    for (const { stage, lives, turns, ticks, score: expected, index, label } of stages) {
+    for (const entry of stages) {
+      const { stage, ticks, score: expected, index, label } = entry
       assert.equal(await value('stage'), String(stage).padStart(2, '0') + ' / 10')
-      await click('action')
-      for (const [direction, duration] of turns) {
-        const key = direction < 0 ? 'ArrowLeft' : 'ArrowRight'
-        if (direction) await page.keyboard.down(key)
-        await advance(duration)
-        if (direction) await page.keyboard.up(key)
+      await play(entry)
+      if (stage === 1) {
+        assert.ok(await page.locator('#achievement').isVisible())
+        assert.match(await value('achievement'), /First breach/)
       }
-      assert.equal(await score(), expected, 'stage ' + stage)
-      assert.equal(await value('lives'), String(lives))
-      assert.equal(await value('score'), await value('best'))
       assert.equal(await heading(), label ? 'Chamber clear' : 'Plant demolished')
       const earned = { 1: 'Barge', 5: 'Dart', 10: 'Forge' }[stage]
       assert.equal(await page.locator('#earned').isVisible(), !!earned)
@@ -118,7 +131,7 @@ try {
     const box = await page.locator('canvas').boundingBox()
     const x = box.x + box.width / 4
     const y = box.y + box.height * .85
-    if (viewport.width === 360) {
+    if (hasTouch) {
       await page.touchscreen.tap(x, y)
       await page.keyboard.press('Space')
     } else {
@@ -151,7 +164,7 @@ try {
     assert.equal(await score(), 0)
     assert.equal(await value('best'), best)
     // Select after retry, then reload offline with an equipped paddle.
-    if (viewport.width === 360) {
+    if (hasTouch) {
       await tapOrClick(page.locator('#paddle'))
       await tapOrClick(rig('Barge'))
     } else {
@@ -198,7 +211,67 @@ try {
     await tapOrClick(rig('Stock'))
     assert.equal(await value('loadout'), 'Stock paddle')
     for (const id of ['net', 'pierce']) assert.ok(await page.locator('#' + id).isHidden())
-    console.log(viewport, 'passed')
+
+    const setup = async (difficulty, lives) => {
+      await tapOrClick(page.locator('#setup'))
+      for (const option of ['endless', difficulty]) {
+        await tapOrClick(page.locator(`#run-form label:has(input[value="${option}"])`))
+      }
+      await tapOrClick(page.locator('#run-form button'))
+      assert.equal(await value('settings'), 'endless · ' + difficulty)
+      assert.equal(await value('lives'), String(lives))
+      assert.equal(Number(await value('best')), 0)
+    }
+    await setup('easy', 4)
+    await setup('hard', 2)
+    await click('action')
+    await advance(120)
+    await checkLockedRun()
+    const hard = await score()
+    assert.ok(hard > 0)
+    await page.keyboard.press('r')
+    assert.ok(await page.locator('#records-dialog').isVisible())
+    await page.keyboard.press('Escape')
+    await advance(600)
+    assert.equal(await value('action'), 'Resume')
+    assert.equal(await score(), hard)
+    await click('action')
+    assert.equal(await value('action'), 'Pause')
+    await page.keyboard.press('Escape')
+    await click('restart')
+    assert.equal(await value('settings'), 'endless · hard')
+    assert.equal(Number(await value('best')), hard)
+
+    await setup('normal', 3)
+    for (const [i, wave] of endless.entries()) {
+      assert.equal(await value('stage-label'), 'Wave ' + (i + 1))
+      assert.equal(await value('stage'), i < 10 ? 'Cycle 1' : 'Cycle 2')
+      await play(wave)
+      if (i === 10) {
+        assert.ok(await page.locator('#achievement').isVisible())
+        assert.match(await value('achievement'), /Second shift/)
+        break
+      }
+      assert.equal(await page.locator('#choices button:visible').count(), 3)
+      await page.keyboard.press(String(wave.index + 1))
+      if (i === 9) {
+        await checkLockedRun()
+        assert.equal(await value('loadout'), 'Stock · ' + wave.label)
+        assert.equal(await score(), wave.score)
+      }
+    }
+    assert.ok((await page.reload()).fromServiceWorker())
+    assert.equal(await value('settings'), 'campaign · normal')
+    assert.equal(await value('best'), best)
+    await tapOrClick(page.locator('#records'))
+    const records = page.locator('#records-dialog')
+    const row = level => records.locator('tr').filter({ hasText: level }).locator('td')
+      .evaluateAll(cells => cells.map(cell => Number(cell.textContent.replaceAll(',', ''))))
+    assert.deepEqual(await row(/normal/i), [Number(best), endless.at(-1).score])
+    assert.deepEqual(await row(/hard/i), [0, hard])
+    assert.equal(await records.locator('li.earned').filter({ hasText: 'Second shift' }).count(), 1)
+    assert.equal(await records.locator('dl div').filter({ hasText: /wave/i }).locator('dd').textContent(), '11')
+    console.log(viewport, 'passed, Endless wave 11', endless.at(-1).score)
     await page.close()
   }
 } finally {
