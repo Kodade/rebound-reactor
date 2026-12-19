@@ -10,57 +10,92 @@
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Rebound Reactor" />
-    <meta property="og:description" content="Rotate the shield, bank the ball and set off a chain reaction in this single-player arcade game." />
+    <meta property="og:description" content="Demolish ten reactor chambers, upgrade your paddle and strike the exposed cores." />
     <meta property="og:url" content="https://rebound.kodade.com/" />
     <meta property="og:image" content="https://rebound.kodade.com/rebound-reactor-social.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Rebound Reactor title beside a glowing ball bouncing off a cyan shield." />
+    <meta property="og:image:alt" content="Rebound Reactor title beside a rectangular chamber with a paddle, glowing ball and rows of bricks." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main>
-      <section id="hero">
-        <p class="label">Ködade Arcade</p>
-        <h1><img src="/assets/brand/wordmark.svg" alt="Rebound Reactor"></h1>
-        <img class="art" src="/assets/brand/chamber.png" alt="">
-        <p>Defend the rim. Clear nine chambers and break the reactor’s armor.</p>
-        <button id="play" class="primary"><svg><use href="/icons/controls.svg#play"/></svg>Play</button>
-      </section>
-      <section id="game" hidden aria-label="Reactor run">
+    <main id="game" aria-label="Reactor run">
+      <aside class="port">
         <header>
-          <div><span class="label">Score <span id="record">Best <span id="best">0000</span></span></span><b id="score">0000</b> <b id="combo" aria-label="Combo"></b></div>
-          <div><span class="label">Stage</span><b id="stage">01 / 10</b></div>
-          <div><span class="label">Lives</span><b><i></i><i></i><i></i><span id="lives">3</span></b></div>
+          <h1><img src="/assets/brand/wordmark.svg" alt="Rebound Reactor"></h1>
+          <small>Ködade Arcade</small>
         </header>
-        <div id="powers">
-          <span id="wide"></span><span id="slow"></span><span id="split"></span>
+        <div class="glass meters">
+          <div><small>Score</small><b id="score"></b></div>
+          <div><small>Best</small><b id="best"></b></div>
         </div>
-        <div id="field">
-          <canvas tabindex="0" aria-label="Chamber. Aim with arrows or drag. Space launches or pauses."></canvas>
-          <div id="overlay" hidden><div><h2></h2><button id="restart">Restart run</button></div></div>
+        <div class="reserve glass">
+          <div><small>Lives</small><span id="bars"></span><b id="lives"></b></div>
+          <div><small>Combo</small><b id="combo"></b></div>
         </div>
-        <div id="controls">
-          <p role="status"></p>
-          <button id="action" class="primary"><svg><use/></svg><span></span></button>
-          <div id="options">
-            <button id="sound" aria-label="Mute sound" aria-pressed="false"><svg><use href="/icons/controls.svg#sound"/></svg></button>
-            <button id="effects" aria-pressed="false">Reduce effects</button>
+        <div id="powers" class="glass">
+          <small>Drop systems</small>
+          <div>Wide <b id="wide"></b></div>
+          <div>Slow <b id="slow"></b></div>
+          <div>Split <b id="split"></b></div>
+        </div>
+        <div class="glass kit">
+          <small>Run upgrades</small>
+          <div id="loadout"></div>
+        </div>
+      </aside>
+
+      <div id="field">
+        <canvas tabindex="0" aria-label="Chamber. Click or drag to aim. Move the mouse during play, or use arrows or A and D. Space launches or pauses."></canvas>
+        <div id="track">◀ &nbsp; Drag to steer &nbsp; ▶</div>
+        <div id="overlay" hidden>
+          <h2></h2>
+          <div id="choices" hidden>
+            <p>Choose one for this run</p>
+            <button></button><button></button><button></button>
           </div>
+          <button id="restart"><svg><use href="/icons/controls.svg#restart"/></svg>Restart run</button>
         </div>
-      </section>
-      <footer>
-        <h2>How to play</h2>
-        <p>Press Space to launch, pause, resume, advance or retry. Rotate with ← / → or A / D. Move the pointer or drag around the rim to aim.</p>
-        <p>Catch near the middle to return through the core. Catch near an end to cut across the chamber. Each consecutive hit adds 100 to the next award. Clear all diamonds to advance with your score and lives. Each stage starts with fresh rings and combo. In stage ten, break six spinning plates and hit the exposed eye. Each escape costs a life. Keep one ball in play to keep your combo. Zero lives ends the run.</p>
-        <p>In stage one, bank toward the lower right to collect the cyan rings. W widens the shield for eight seconds, S slows both paths for five seconds and + splits the ball. Steer past + to defend a single ball.</p>
-        <p>Your best score stays in this browser when storage is available. Reloading resets the run and settings. No data leaves this game.</p>
-        <nav><a href="https://github.com/Kodade/rebound-reactor">Source</a>
-          <a href="https://github.com/Kodade/rebound-reactor/blob/main/CREDITS.md">Credits</a>
-          <a href="https://github.com/Kodade/rebound-reactor/blob/main/LICENSE">MIT license</a></nav>
-      </footer>
+      </div>
+
+      <aside class="starboard">
+        <div class="chamber">
+          <small>Stage <b id="stage"></b></small>
+          <strong id="name"></strong>
+        </div>
+        <div class="glass objective">
+          <small id="target"></small>
+          <b id="quota"></b>
+          <div class="gauge"><div></div></div>
+          <p role="status"></p>
+        </div>
+        <div class="vents"></div>
+        <div id="controls">
+          <button id="action" class="primary"><svg><use/></svg><span></span></button>
+          <small>Space / Enter</small>
+        </div>
+        <div id="options">
+          <button id="help">How to play</button>
+          <button id="sound" aria-label="Mute sound" title="Mute sound" aria-pressed="false"><svg><use href="/icons/controls.svg#sound"/></svg></button>
+          <button id="effects" aria-pressed="false">Reduce effects</button>
+        </div>
+      </aside>
     </main>
+    <dialog aria-labelledby="manual">
+      <form method="dialog"><button aria-label="Close instructions" autofocus><svg><use href="/icons/controls.svg#close"/></svg></button></form>
+      <h2 id="manual">How to play</h2>
+      <p><b>Space or Enter</b> launches, pauses or resumes from the field. Escape pauses. Use Tab and Enter for controls. Restart a run from pause.</p>
+      <p><b>Steer</b> with ← / → or A / D. Click or drag to aim before launch. During play, move the mouse or drag horizontally. Drag below the paddle to keep it visible. Catch near the center for an assisted shot toward a brick or exposed core. Bank off the ends for a sharper angle.</p>
+      <p><b>Brick quota</b> shows bricks destroyed out of the number needed. Reach the quota and the remaining bricks disappear. Hit the exposed core until it breaks. Chain hits for a higher score.</p>
+      <p><b>Keep one ball in play.</b> A miss costs a life only when the last ball falls. Rotating tips deflect shots. Gates cycle open and closed, bouncing shots while closed.</p>
+      <p><b>Boss lasers</b> target the paddle hub. Move the hub out of the warning lane before the laser fires.</p>
+      <p><b>Catch drops</b> for a wider paddle, slower shots or extra balls. After each chamber, tap an upgrade or press 1, 2 or 3. Upgrades last for this run.</p>
+      <p>Best stays in this browser when storage is available. Reloading resets the run and settings.</p>
+      <nav><a href="https://github.com/Kodade/rebound-reactor">Source</a>
+        <a href="https://github.com/Kodade/rebound-reactor/blob/main/CREDITS.md">Credits</a>
+        <a href="https://github.com/Kodade/rebound-reactor/blob/main/LICENSE">MIT license</a></nav>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

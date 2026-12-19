@@ -12,10 +12,14 @@ test -s dist/icons/controls.svg
 test -s tests/chamber.test.mjs
 test -s tests/pickups.test.mjs
 test -s tests/run.test.mjs
+test -s tests/replay.test.mjs
 test -s tests/offline.test.mjs
 grep -q 'id="stage"' dist/index.html
 grep -q 'id="best"' dist/index.html
 grep -q 'id="combo"' dist/index.html
 grep -q 'id="powers"' dist/index.html
 grep -q 'id="game"' dist/index.html
+for id in action restart choices loadout controls sound effects; do
+  grep -Fq "id=\"$id\"" dist/index.html
+done
 echo "accept: ok"

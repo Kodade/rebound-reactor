@@ -1,6 +1,6 @@
 # Rebound Reactor
 
-Defend a circular reactor with a rotating shield and turn each ricochet into a chain reaction. M3 is playable locally with ten stages, a moving boss and a local best. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against current issues and source.
+Demolish ten reactor chambers with a horizontal paddle, falling power-ups and run upgrades. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M4 issue #10](https://github.com/Kodade/rebound-reactor/issues/10) and current source.
 
 ## Local workflow
 
@@ -19,13 +19,13 @@ scripts/accept.sh
 
 Follow [DESIGN.md](DESIGN.md) for the approved art direction, existing assets, HUD and responsive layout.
 
-`index.html` hosts the page. `src/main.ts` owns rendering. Keep rules in `src/game/` with no DOM dependency. Use `tests/` for repeatable input traces.
+`index.html` hosts the cabinet. `src/main.ts` handles input, instruments and the frame loop. `src/render.ts` draws the field using `src/art/`. Keep rules in `src/game/` with no DOM dependency. Use `tests/` for repeatable input traces.
 
-Keep ball position and velocity, shield angle, active targets and score in a fixed-step simulation. Store angles in radians. Test a swept crossing of the rim so a fast ball cannot tunnel through the shield. Apply one result per crossing.
+Simulate at 120 Hz in an 800 × 640 field with the origin at the upper left and y increasing downward. Use center coordinates and swept collisions. Resolve the earliest contact once and continue through the remaining time in the tick.
 
 ## Review
 
-- Cover a hit spanning 0°/360°, an uncovered miss, a high-speed return and a retry with no leftover input or combo.
+- Cover fast paddle returns, moving contacts, last-ball loss, boss attacks, upgrades and retry with no leftover input or combo. Keep the ten-stage replay deterministic and require explicit resume after focus loss.
 - Extend `scripts/accept.sh` as behavior lands. Keep checks reproducible on a clean clone.
 - Record actual devices, resolution, performance and playtest observations separately from automated results.
 - Preserve single-player offline operation, local saves and MIT distribution. Keep runtime assets local and record their provenance.
