@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { enableAudio, tone } from '../src/ui/audio.ts'
 
-test('boss cues distinguish all four attacks, default to Lock and respect mute', () => {
+test('boss cues distinguish all eight attacks, default to Lock and respect mute', () => {
   const notes = []
   class AudioContext {
     currentTime = 0
@@ -36,12 +36,13 @@ test('boss cues distinguish all four attacks, default to Lock and respect mute',
         tone({ kind, pattern, combo: 0 })
         return notes.splice(0)
       }
-      const sounds = ['lock', 'echo', 'fork', 'grid'].map(play)
-      assert.ok(sounds.every(sound => sound.length))
-      assert.equal(new Set(sounds.map(sound => JSON.stringify(sound))).size, 4)
+      const patterns = ['lock', 'echo', 'fork', 'grid', 'duet', 'canon', 'ribs', 'maw']
+      const sounds = patterns.map(play)
+      assert.ok(sounds.every(sound => sound.length && sound.every(note => note.from > 0 && note.to > 0)))
+      assert.equal(new Set(sounds.map(sound => JSON.stringify(sound))).size, patterns.length)
       assert.deepEqual(play(), sounds[0])
       enableAudio(true)
-      assert.deepEqual(play('grid'), [])
+      for (const pattern of patterns) assert.deepEqual(play(pattern), [])
       enableAudio(false)
       assert.deepEqual(play('echo'), sounds[1])
     }

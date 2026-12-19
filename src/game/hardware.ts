@@ -1,9 +1,13 @@
-import { ballRadius, type Ball, type Point } from './model.ts'
+import { ballRadius, type Ball, type Point, type Rect } from './model.ts'
+import { tide } from './tide.ts'
 import { sweep } from './geometry.ts'
 
 export const orbit = 38, bumperRadius = 16
-export function hardware(stage: number, ticks: number) {
-  const gates = [], rotors = []
+export function hardware(stage: number, ticks: number, mode = 'campaign') {
+  const gates: (Rect & { closed: boolean, charge: number })[] = []
+  const rotors: (Point & { angle: number, pads: Point[] })[] = []
+  if (mode === 'undertow') return { gates, rotors, ...tide(stage, ticks) }
+
   for (const side of [-1, 1]) {
     const x = 400 + side * 194, y = 474
     if ([4, 7, 9].includes(stage)) {
@@ -17,17 +21,17 @@ export function hardware(stage: number, ticks: number) {
       rotors.push({ x, y, angle, pads: [{ x: x + dx, y: y + dy }, { x: x - dx, y: y - dy }] })
     }
   }
-  return { gates, rotors }
+  return { gates, rotors, jets: [], pistons: [] }
 }
 
 // Sweep against the pad's chord over this fixed step (arc error < .002 px).
-function padHit(b: Ball, dx: number, dy: number, start: Point, end: Point, left: number) {
+function padHit(b: Ball, dx: number, dy: number, start: Point, end: Point, left: number, r = bumperRadius) {
   const mx = end.x - start.x, my = end.y - start.y
   const x = b.x - end.x + mx * left, y = b.y - end.y + my * left
   const u = dx - mx * left, v = dy - my * left
   const dot = x * u + y * v
   if (dot >= 0) return
-  const a = u * u + v * v, radius = bumperRadius + ballRadius
+  const a = u * u + v * v, radius = r + ballRadius
   const d = dot * dot - a * (x * x + y * y - radius * radius)
   if (d <= 0) return
   const t = Math.max(0, (-dot - Math.sqrt(d)) / a)
@@ -50,6 +54,10 @@ export function obstacleHit(b: Ball, dx: number, dy: number, left: number, prev:
       const contact = padHit(b, dx, dy, prev.rotors[i].pads[j], pad, left)
       if (contact && (!hit || contact.t < hit.t)) hit = contact
     }
+  }
+  for (const [i, piston] of next.pistons.entries()) {
+    const contact = padHit(b, dx, dy, prev.pistons[i], piston, left, piston.r)
+    if (contact && (!hit || contact.t < hit.t)) hit = contact
   }
   return hit
 }

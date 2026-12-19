@@ -1,4 +1,5 @@
-import type { Brick, Game, PickupKind, Rig } from './model.ts'
+import { undertow } from './undertow.ts'
+import type { Brick, Game, Mode, PickupKind, Rig } from './model.ts'
 
 // Eleven columns on a 64 px pitch. Empty channels let shots bank behind armor.
 const machines = [
@@ -90,8 +91,8 @@ const materials = {
   g: ['glass', 1], s: ['steel', 2], a: ['armor', 3], x: ['explosive', 1],
 } as const
 
-export function machine(stage: number, rig: Rig = 'stock') {
-  const [name, rows] = machines[stage - 1]
+export function machine(stage: number, rig: Rig = 'stock', mode: Mode = 'campaign') {
+  const [name, rows] = (mode === 'undertow' ? undertow : machines)[stage - 1]
   const bricks: Brick[] = []
   rows.forEach((row, r) => [...row].forEach((cell, c) => {
     if (cell === '.') return

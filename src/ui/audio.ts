@@ -30,7 +30,7 @@ function sweep(from: number, to: number, duration: number, delay = 0, type: Osci
   note.stop(start + duration)
 }
 
-// A single latch, a double tap, two diverging tones or a rising triplet.
+// Siren sings in harmony and then in sequence. Leviathan sounds lower pulses.
 function warning(pattern: Cue['pattern']) {
   switch (pattern) {
     case 'echo':
@@ -42,6 +42,18 @@ function warning(pattern: Cue['pattern']) {
     case 'grid':
       for (const [i, hz] of [330, 495, 740].entries()) sweep(hz, hz * 1.2, .12, i * .1, 'square')
       return
+    case 'duet':
+      sweep(620, 990, .36)
+      return sweep(930, 1485, .36)
+    case 'canon':
+      sweep(620, 990, .24)
+      return sweep(930, 1485, .24, .14)
+    case 'ribs':
+      for (const [i, hz] of [240, 160, 240, 160].entries()) sweep(hz, hz / 2, .1, i * .09, 'triangle')
+      return
+    case 'maw':
+      sweep(290, 75, .42, 0, 'sawtooth')
+      return sweep(150, 300, .24, .16, 'triangle')
     default: return sweep(520, 260, .3, 0, 'square')
   }
 }
@@ -55,7 +67,10 @@ export function tone({ kind, combo, pattern }: Cue) {
     case 'blast': return sweep(130, 32, .35, 0, 'sawtooth')
     case 'core': return sweep(720, 90, .27, 0, 'triangle')
     case 'laser': {
-      const pitch = { lock: 1450, echo: 1900, fork: 960, grid: 650 }[pattern ?? 'lock']
+      const pitch = {
+        lock: 1450, echo: 1900, fork: 960, grid: 650,
+        duet: 1220, canon: 1680, ribs: 480, maw: 340,
+      }[pattern ?? 'lock']
       return sweep(pitch, 80, .32, 0, 'sawtooth')
     }
     case 'warning': return warning(pattern)

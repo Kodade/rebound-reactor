@@ -1,6 +1,6 @@
 # Rebound Reactor
 
-Demolish ten reactor chambers with a horizontal paddle, falling power-ups and run upgrades. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M8 issue #22](https://github.com/Kodade/rebound-reactor/issues/22) and current source.
+Campaign and Undertow each have ten chambers. Endless cycles through the original Campaign. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M9 issue #26](https://github.com/Kodade/rebound-reactor/issues/26) and current source.
 
 ## Local workflow
 
@@ -25,8 +25,9 @@ Simulate at 120 Hz in an 800 × 640 field with the origin at the upper left and 
 
 ## Review
 
-- Cover fast paddle returns, moving contacts, last-ball loss, boss attacks, upgrades and retry with no leftover input or combo. Compare Normal Stock Campaign with v0.5.0 and account for changes caused by boss dodges, test multiple Endless cycles and all six Best scores, and require explicit resume after focus loss.
-- Test both boss phases at the walls with the widest paddle. Replay real inputs at 320 × 640, 360 × 800 and 1280 × 720.
+- Cover fast paddle returns, moving contacts, last-ball loss, boss attacks, upgrades and retry with no leftover input or combo. Require explicit resume after focus loss.
+- Compare Campaign and Endless with v0.6.0. Finish both campaigns with nine picks each, cross two Endless cycle boundaries and check all nine Best scores.
+- Keep jets and moving piston bumpers exclusive to Undertow. Test both phases of all four bosses at each wall with the widest paddle. Replay real inputs at 320 × 640, 360 × 800 and 1280 × 720.
 - Extend `scripts/accept.sh` as behavior lands. Keep checks reproducible on a clean clone.
 - Record actual devices, resolution, performance and playtest observations separately from automated results.
 - Preserve single-player offline operation, local saves and MIT distribution. Keep runtime assets local and record their provenance.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- [M9 Undertow](https://github.com/Kodade/rebound-reactor/issues/26) adds a second campaign to Run setup. Navigate directional jets and moving pistons through ten submerged chambers. Dodge the Siren’s mirrored shots and Leviathan’s shifting laser banks.
+- Undertow tracks a separate Best on each difficulty. Both campaigns count toward paddle unlocks and win achievements. Normal Campaign remains the default.
+
 ## 0.6.0 · 2026-12-19
 
 Download `rebound-reactor-v0.6.0-web.zip` from the [GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.6.0) and serve it locally as the [v0.6.0 README](https://github.com/Kodade/rebound-reactor/blob/v0.6.0/README.md#play-the-release-build) describes.

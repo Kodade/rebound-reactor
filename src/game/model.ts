@@ -14,10 +14,10 @@ export type Brick = Rect & {
 export type Core = Rect & { hp: number, maxHp: number, exposed: boolean }
 export type Laser = {
   x: number, w: number, warning: number, active: number
-  pattern?: 'lock' | 'echo' | 'fork' | 'grid'
+  pattern?: 'lock' | 'echo' | 'fork' | 'grid' | 'duet' | 'canon' | 'ribs' | 'maw'
   lanes?: number[] // simultaneous centers, including x
   duration?: number
-  followup?: boolean // second pulse of an Echo pair
+  followup?: boolean // second pulse of a paired attack
 }
 
 export function laserTouchesHub(laser: Pick<Laser, 'x' | 'w' | 'lanes'>, hubX: number): boolean {
@@ -50,7 +50,7 @@ export const upgrades = {
 }
 export type Upgrade = keyof typeof upgrades
 export type Phase = 'ready' | 'playing' | 'upgrade' | 'won' | 'lost'
-export type Mode = 'campaign' | 'endless'
+export type Mode = 'campaign' | 'endless' | 'undertow'
 export type Difficulty = 'easy' | 'normal' | 'hard'
 export interface Game {
   mode: Mode
@@ -83,6 +83,7 @@ export interface Game {
   pickups: Pickup[]
   laser: Laser | null
   nextAttack: number
+  outerBank: boolean // next Leviathan volley
   upgrades: Upgrade[] // acquired, repeats stack
   choices: Upgrade[] // three during upgrade phase
 }

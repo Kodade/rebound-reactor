@@ -121,7 +121,10 @@ test('six independent scores, with legacy Best reserved for Normal Campaign', ()
       records.flush()
     }
   }
-  assert.deepEqual(open().read().bests, expected)
+  assert.deepEqual(JSON.parse(data.get(key)).bests, expected)
+  assert.deepEqual(open().read().bests, {
+    ...expected, 'undertow-easy': 0, 'undertow-normal': 0, 'undertow-hard': 0,
+  })
   assert.deepEqual(JSON.parse(data.get(legacy)), { version: 1, best: expected['campaign-normal'] })
 })
 
@@ -230,4 +233,101 @@ test('blocked storage retains session achievements and best through retry', () =
   records.refresh()
   assert.equal(records.best(g), score)
   assert.equal(records.read().wins, 1)
+})
+
+const undertow = key + '.undertow'
+const dive = (difficulty, score) => ({ mode: 'undertow', difficulty, score, started: true, wave: 10 })
+
+test('upgrading a v0.6.0 save retains all six scores and adds three independent Undertow bests', () => {
+  const { data, store, open } = memory()
+  const old = {
+    version: 1, runs: 17, wins: 2, hardWins: 1, clears: 33, bricks: 123, pickups: 8, maxCombo: 5, maxWave: 14,
+    bests: { 'campaign-easy': 1, 'campaign-normal': 2, 'campaign-hard': 3,
+      'endless-easy': 4, 'endless-normal': 5, 'endless-hard': 6 },
+  }
+  data.set(key, JSON.stringify(old))
+  data.set(legacy, '{"version":1,"best":2}')
+  data.set('rebound-reactor.equipment', 'untouched')
+  const writes = []
+  const write = store.setItem
+  store.setItem = (k, v) => { writes.push(k); write(k, v) }
+  const records = open()
+  records.flush()
+  assert.deepEqual(writes, [])
+  for (const [i, level] of ['easy', 'normal', 'hard'].entries()) {
+    assert.equal(records.best(dive(level, 0)), 0)
+    records.best(dive(level, 100 + i))
+  }
+  records.flush()
+  records.refresh()
+  records.flush()
+  assert.deepEqual(writes, [undertow])
+  const bests = { 'undertow-easy': 100, 'undertow-normal': 101, 'undertow-hard': 102 }
+  assert.deepEqual(JSON.parse(data.get(undertow)), { version: 1, bests })
+  assert.deepEqual(open().read().bests, { ...old.bests, ...bests })
+  assert.deepEqual(JSON.parse(data.get(key)), old)
+})
+
+test('Undertow counts both campaign achievements and shared totals without touching Endless waves', () => {
+  const { open } = memory()
+  const records = open()
+  const g = dive('hard', 500)
+  records.start(g)
+  const core = [{ kind: 'core', destroyed: true, combo: 3 }]
+  records.observe({ ...g, phase: 'upgrade' }, core)
+  assert.equal(open().read().wins, 0)
+  records.observe({ ...g, phase: 'won', score: 700 }, core)
+  const s = open().read()
+  assert.deepEqual([s.runs, s.clears, s.wins, s.hardWins, s.maxWave], [1, 2, 1, 1, 0])
+  assert.deepEqual(achievements(s).filter(a => a.value >= a.goal).map(a => a.id), ['clear', 'campaign', 'hard'])
+  assert.equal(open().best(dive('hard', 0)), 700)
+})
+
+test('interleaved tabs retry each failed slot independently and retain higher Undertow scores', () => {
+  for (const blocked of [key, undertow]) {
+    const { store, open } = memory()
+    const a = open(), b = open()
+    const write = store.setItem
+    store.setItem = (k, v) => {
+      if (k === blocked) throw Error('full')
+      write(k, v)
+    }
+    a.best(dive('hard', 300))
+    a.best(dive('easy', 200))
+    a.start(dive('hard', 0))
+    assert.equal(open().read().runs, blocked === key ? 0 : 1)
+    assert.equal(open().best(dive('hard', 0)), blocked === undertow ? 0 : 300)
+    store.setItem = write
+    b.best(dive('hard', 400))
+    b.best(dive('normal', 100))
+    b.start(chamber())
+    a.refresh()
+    assert.equal(a.best(dive('hard', 0)), 400)
+    assert.equal(open().best(dive('easy', 0)), blocked === undertow ? 0 : 200)
+    a.flush()
+    b.flush()
+    const s = open().read()
+    assert.equal(s.runs, 2)
+    assert.deepEqual(['easy', 'normal', 'hard'].map(d => s.bests['undertow-' + d]), [200, 100, 400])
+  }
+})
+
+test('unknown Undertow slots survive spare saves and session-only retries', () => {
+  const { data, open } = memory()
+  for (const raw of ['{', '{"version":2}', '{"version":1,"bests":{"future":5}}']) {
+    data.clear()
+    data.set(undertow, raw)
+    const records = open()
+    records.best(dive('normal', 25))
+    records.flush()
+    assert.equal(open().best(dive('normal', 0)), 25)
+    data.set(undertow + '.v1', 'occupied')
+    records.best(dive('normal', 50))
+    records.start(dive('normal', 0))
+    records.refresh()
+    assert.equal(records.best(dive('normal', 0)), 50)
+    assert.equal(open().read().runs, 1)
+    assert.equal(data.get(undertow), raw)
+    assert.equal(data.get(undertow + '.v1'), 'occupied')
+  }
 })

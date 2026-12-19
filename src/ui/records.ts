@@ -35,7 +35,7 @@ function badge({ id, label, description, value, goal }: ReturnType<typeof achiev
 
 function scoreRow(stats: Records, difficulty: string) {
   const score = (mode: string) => format(stats.bests[mode + '-' + difficulty] ?? 0)
-  return `<tr><th scope="row">${difficulty}</th><td>${score('campaign')}</td><td>${score('endless')}</td></tr>`
+  return `<tr><th scope="row">${difficulty}</th><td>${score('campaign')}</td><td>${score('endless')}</td><td>${score('undertow')}</td></tr>`
 }
 
 const format = (value: number) => value.toLocaleString('en-US')
@@ -62,7 +62,7 @@ export function showRecords(dialog: HTMLDialogElement, stats: Records): void {
         </section>
         <table>
           <caption>Best scores</caption>
-          <thead><tr><th scope="col">Difficulty</th><th scope="col">Campaign</th><th scope="col">Endless</th></tr></thead>
+          <thead><tr><th scope="col">Difficulty</th><th scope="col">Campaign</th><th scope="col">Endless</th><th scope="col">Undertow</th></tr></thead>
           <tbody>${['easy', 'normal', 'hard'].map(level => scoreRow(stats, level)).join('')}</tbody>
         </table>
       </div>

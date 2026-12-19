@@ -1,6 +1,6 @@
 # Rebound Reactor playtest
 
-Check [M8 boss phases](https://github.com/Kodade/rebound-reactor/issues/22) in [v0.6.0](../README.md#play-the-release-build). For the public v0.5.0 build use the [tagged M7 guide](https://github.com/Kodade/rebound-reactor/blob/v0.5.0/docs/PLAYTEST.md). See the [M6 guide](https://github.com/Kodade/rebound-reactor/blob/v0.4.0/docs/PLAYTEST.md) for earlier checks.
+Test [M9 Undertow](https://github.com/Kodade/rebound-reactor/issues/26) from main. Use the [v0.6.0 download](../README.md#play-the-release-build) and [tagged guide](https://github.com/Kodade/rebound-reactor/blob/v0.6.0/docs/PLAYTEST.md) for comparison.
 
 ## Automated checks
 
@@ -13,13 +13,15 @@ scripts/accept.sh
 
 Acceptance runs type checks and Node tests, verifies the Stock Campaign victory score of 363,450 and plays two full Endless cycles in the simulation. It then builds the game and checks the output for the worker, controls and instruments.
 
-[The route generator](../tests/route.mjs) steers toward the lowest descending ball, dodges laser warnings and picks upgrades from the available offers. It records held directions and durations in 120 Hz ticks. [The replay test](../tests/replay.test.mjs) compares two runs through ten stages, nine choices and both boss fights. Compare Normal Stock turns, ticks, choices and scores with v0.5.0. Trace any divergence to a new dodge. Keep the score checks and use only legal inputs.
+[The route generator](../tests/route.mjs) steers toward the lowest descending ball, dodges laser warnings and picks upgrades from the available offers. It records held directions and durations in 120 Hz ticks. [The replay test](../tests/replay.test.mjs) compares two runs through ten stages, nine choices and both boss fights. Compare Normal Stock turns, ticks, choices and scores with v0.6.0. Investigate any divergence. Keep the score checks and use only legal inputs.
+
+For a focused Undertow run use `node --test tests/undertow-replay.test.mjs`. Compare the two Stock runs through all ten chambers.
 
 For focused M7 checks, run `node --test tests/modes.test.mjs tests/records.test.mjs`. These cover three Endless cycles, pressure and life caps, draft resets, counters, six scores and storage failures.
 
 ## Production replay in Chrome
 
-The M8 replay uses installed Chrome and an existing Playwright installation. Start `npm run preview` after acceptance. In a second terminal, replace the module path and URL below with the absolute path to Playwright's entry point and the local URL printed by Vite.
+The production replay uses installed Chrome and an existing Playwright installation. Start `npm run preview` after acceptance. In a second terminal, replace the module path and URL below with the absolute path to Playwright's entry point and the local URL printed by Vite.
 
 ```sh
 node tests/playthrough.mjs /absolute/path/to/playwright/index.mjs http://localhost:4173
@@ -29,7 +31,22 @@ node tests/playthrough.mjs /absolute/path/to/playwright/index.mjs http://localho
 
 After victory it retries, waits for service worker control, switches the browser context offline and reloads. It checks the worker served the page and Best survived. It also tests a touch serve at phone width, Barge with Net and Pierce, deliberate misses, game over and retry.
 
-Still offline, the script checks starting lives on all three Endless difficulties and opens Records during Hard play to verify explicit resume. It plays Normal Endless through wave 11, checks the new loadout and score after wave 10 and looks for **Second shift**. After another reload it checks the Normal Campaign default, separate Best scores, the achievement and furthest wave. Expect `passed, Endless wave 11` for each viewport and exit status zero.
+Still offline, the script checks starting lives on all three Endless difficulties and opens Records during Hard play to verify explicit resume. It plays Normal Endless through wave 11, checks the new loadout and score after wave 10 and looks for **Second shift**. After another reload it checks the Normal Campaign default, separate Best scores, the achievement and furthest wave. The Undertow replay then scores on Easy and Hard, completes Normal with nine picks, retries and reloads offline to check the default mode and separate scores. Require exit status zero and inspect the reported routes for each viewport.
+
+## M9 Undertow checks
+
+Use the production build at 320 × 640, 360 × 800 and 1280 × 720. At each size complete Undertow and Campaign and play Endless into wave 11. Compare Campaign and Endless with v0.6.0. Record exactly which stages, attacks and input methods the replay covers. Exercise missing cases by hand.
+
+- [ ] **Setup** · Start fresh on Normal Campaign with Stock. Cancel a switch to Undertow, then apply it. Expect Floodgate and its own Best. Switch back and forth before serving. Check scenery, layout and Best change immediately. Check all four paddles and Easy, Normal and Hard across runs.
+- [ ] **Phones** · On both phone sizes tap to aim, launch and steer on the drag strip. Reach both walls without scrolling. Read the stage, quota, lives and attack timer. Reach all three upgrade buttons and scroll Records to the last entry. Repeat with keyboard and mouse at desktop size.
+- [ ] **Machinery** · Send balls through both Floodgate jets. Check the bend against the arrows. Hit each moving piston in Intake pipes and watch for a single clean rebound. From Ballast tanks onward compare the [stage guide](../README.md#navigate-undertow) with play. Try the open center and both wall banks. Switch to Campaign and Endless and check for stray currents or bumpers.
+- [ ] **Drafts** · After clears 1 through 9 check three distinct offers. Alternate number keys, clicks and taps. Verify each pick on the next serve. Score and remaining lives carry over. Combo resets and temporary drops clear. Lose a life and verify the loadout survives.
+- [ ] **Siren** · At stage 5 check mirrored Duet lanes, including a center lock. Expose the core during Duet. Keep the marked lanes and deadline. After Canon 1, check Canon 2 aims at the new hub position and gives a fresh countdown.
+- [ ] **Leviathan** · At stage 10 watch Ribs alternate four and five lanes. Expose during Ribs and check the pending shot holds. Dodge Maw 1 and move again as Maw 2 covers the previous gaps.
+- [ ] **Escapes** · For both bosses and phases start against each wall with Barge, three Long rails and Wide. Reach a check mark before ignition with keys and again by touch. Confirm rail overlap is safe and hub contact costs one life. Listen for distinct warnings. Repeat muted with reduced effects and check the stripes, hub and countdown remain readable.
+- [ ] **Pause** · Open Records or switch away mid-stroke and between volleys. Check the piston, ball and countdown freeze until explicit Resume. Restart during a warning and retry after defeat. Expect no delayed shot or held movement.
+- [ ] **Finish** · Destroy Leviathan and check **Undertow cleared** with no tenth draft. Check unlocks after clears 1, 5 and 10. Verify a Hard victory increments both win counters and leaves Endless progress alone. Retry into Floodgate with the same paddle and difficulty, starting lives, zero score and no upgrades. Switch back to Campaign before launch.
+- [ ] **Prior records** · In a disposable profile record six distinct v0.6.0 scores, equipment, stats and awards. Serve main on the same origin and verify the updated build controls the page. Confirm all six scores survive and Undertow starts empty. Score separately on each Undertow difficulty and check only the matching Best changes. Reload offline and verify all nine, saved paddle, unlocks and awards. Expect Normal Campaign selected. Play Undertow offline and repeat retry with storage blocked in a fresh profile.
 
 ## M8 boss checks
 
@@ -49,7 +66,7 @@ Use simulation tests for exact boundaries. For a 42 px stripe and a 12 px hub ra
 Use a fresh profile at 320 × 568, 360 × 800 and 1280 × 720. Repeat with reduced effects. Check keyboard focus, mouse and touch, including scrolling to the last achievement and closing each dialog.
 
 - [ ] Start on Normal Campaign with Stock. Open Run setup (M), change options and cancel. Confirm nothing changed. Apply Easy, Normal and Hard in turn. Check 4, 3 and 2 lives and 85%, 100% and 115% speed. Verify setup and paddle choice lock after launch, even after a miss.
-- [ ] Score in all six combinations. Open Records (R) during flight. Verify the matching Best, one run per first launch and frozen play until explicit Resume. Check Retry and Restart run keep setup and paddle but reset score, combo and upgrades.
+- [ ] Score in all six Campaign and Endless combinations. Open Records (R) during flight. Verify the matching Best, one run per first launch and frozen play until explicit Resume. Check Retry and Restart run keep setup and paddle but reset score, combo and upgrades.
 - [ ] In Endless, compare each quota with Campaign (+1 from wave 1). Clear both bosses twice. Compare waves 11 and 21 with wave 1. Rows and their drops shift down one position in cycle 2 and two in cycle 3, wrapping to the top. Only cycle 2 of these three mirrors left to right. Expect +5 then +10 percentage points of base speed and +1 then +2 core HP.
 - [ ] At each cycle boundary check three offers. Pick one and confirm it replaces the previous set. Keep the full score. Carry surviving lives up to the starting count, then add one if you chose Reserve. In a later cycle, max out Servo drive, Drill bit, Twin launch, Hot fuse and Coolant. Check the next draft offers Long rail, Reserve and a third Hot fuse. Confirm only defeat ends Endless and Campaign wins stay unchanged.
 - [ ] Check achievement progress and earned notices outside play for the first clear, wave 11 and a Hard Campaign win. Check the Hard win increments both win counters. Verify awards persist without repeat announcements on retry.

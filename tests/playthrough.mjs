@@ -1,15 +1,17 @@
 // Optional production playtest. Supply the path to an existing Playwright index.mjs.
 import assert from 'node:assert/strict'
 import { checkAttack, checkpoints, longWarden, tapForkGap } from './boss-browser.mjs'
+import { dive, undertowChecks } from './undertow-browser.mjs'
 import { route } from './route.mjs'
 const { chromium } = await import(process.argv[2])
 const stages = route()
+const undertow = route('undertow')
 const endless = route('endless').slice(0, 11)
 const browser = await chromium.launch({ channel: 'chrome' })
 const timeout = setTimeout(() => {
   console.error('Production replay timed out')
   process.exit(1)
-}, 240_000)
+}, 360_000)
 try {
   console.log(browser.version())
   for (const viewport of [{ width: 320, height: 640 }, { width: 360, height: 800 }, { width: 1280, height: 720 }]) {
@@ -36,6 +38,13 @@ try {
     const click = id => page.locator('#' + id).evaluate(node => node.click())
     const value = id => page.locator('#' + id).textContent()
     const advance = ticks => page.evaluate(n => window.advance(n), ticks)
+    const checkServe = async () => {
+      // The white ball should still cover the quarter-width serve point one tick in.
+      assert.ok(await page.locator('canvas').evaluate(canvas => {
+        const pixel = canvas.getContext('2d').getImageData(canvas.width / 4, canvas.height * 575 / 640, 1, 1)
+        return pixel.data.slice(0, 3).every(channel => channel > 240)
+      }), 'Launch moved the serve')
+    }
     const score = async () => Number(await value('score'))
     const heading = () => page.locator('#overlay h2').textContent()
     const rig = name => page.locator('#rigs button').filter({ hasText: name })
@@ -47,8 +56,8 @@ try {
       if (hasTouch) await page.touchscreen.tap(x, y)
       else await page.mouse.click(x, y)
     }
-    const play = async ({ turns, score: expected, lives, stage }, isEndless = false, extended = false) => {
-      const checks = checkpoints(stage, isEndless, extended)
+    const play = async ({ turns, score: expected, lives, stage, attacks }, mode = 'campaign', extended = false) => {
+      const checks = mode === 'undertow' ? undertowChecks(attacks) : checkpoints(stage, mode === 'endless', extended)
       if (checks.length) {
         assert.equal(await value('boss-phase'), 'Boss · Phase I')
         for (const id of ['sound', 'effects']) {
@@ -90,12 +99,15 @@ try {
       await page.keyboard.press('p')
       assert.ok(await page.locator('#picker').isHidden())
     }
-    await page.keyboard.press('p')
-    assert.equal(await rig('Stock').getAttribute('aria-pressed'), 'true')
-    for (const [name, goal] of [['Barge', /stage 1/i], ['Dart', /Warden/], ['Forge', /Overlord/]]) {
-      assert.ok(await rig(name).isDisabled())
-      assert.match(await rig(name).innerText(), goal)
+    const checkLockedPicker = async () => {
+      await page.keyboard.press('p')
+      assert.equal(await rig('Stock').getAttribute('aria-pressed'), 'true')
+      for (const [name, stage] of [['Barge', 1], ['Dart', 5], ['Forge', 10]]) {
+        assert.ok(await rig(name).isDisabled())
+        assert.equal(await rig(name).locator('em').textContent(), `Locked · Clear stage ${stage}`)
+      }
     }
+    await checkLockedPicker()
     // Move focus in the same task as dismissal, before the queued close event.
     await page.locator('#picker').evaluate(dialog => new Promise(resolve => {
       dialog.addEventListener('close', () => resolve(), { once: true })
@@ -103,9 +115,11 @@ try {
       document.querySelector('#sound').focus()
     }))
     assert.equal(await page.evaluate(() => document.activeElement.id), 'sound')
-    await page.keyboard.press('p')
+    await setup('normal', 3, 0, 'undertow')
+    await checkLockedPicker()
     await page.keyboard.press('Escape')
     assert.equal(await page.evaluate(() => document.activeElement.id), 'action')
+    await setup('normal', 3, 0, 'campaign')
 
     await page.locator('#sound').press('Space')
     await page.locator('#effects').press('Enter')
@@ -178,11 +192,7 @@ try {
     for (let lives = 3; lives > 0; lives--) {
       if (lives === 3) {
         await advance(1)
-        // The white ball should still cover the quarter-width serve point one tick in.
-        assert.ok(await page.locator('canvas').evaluate(canvas => {
-          const pixel = canvas.getContext('2d').getImageData(canvas.width / 4, canvas.height * 575 / 640, 1, 1)
-          return pixel.data.slice(0, 3).every(channel => channel > 240)
-        }), 'Launch moved the serve')
+        await checkServe()
         await advance(119)
         assert.equal(await score(), 50)
       } else {
@@ -246,13 +256,13 @@ try {
     assert.equal(await value('loadout'), 'Stock paddle')
     for (const id of ['net', 'pierce']) assert.ok(await page.locator('#' + id).isHidden())
 
-    const setup = async (difficulty, lives, bestScore = 0) => {
+    async function setup(difficulty, lives, bestScore = 0, mode = 'endless') {
       await tapOrClick(page.locator('#setup'))
-      for (const option of ['endless', difficulty]) {
+      for (const option of [mode, difficulty]) {
         await tapOrClick(page.locator(`#run-form label:has(input[value="${option}"])`))
       }
       await tapOrClick(page.locator('#run-form button'))
-      assert.equal(await value('settings'), 'endless · ' + difficulty)
+      assert.equal(await value('settings'), mode + ' · ' + difficulty)
       assert.equal(await value('lives'), String(lives))
       assert.equal(Number(await value('best')), bestScore)
     }
@@ -282,7 +292,7 @@ try {
     for (const [i, wave] of endless.entries()) {
       assert.equal(await value('stage-label'), 'Wave ' + (i + 1))
       assert.equal(await value('stage'), i < 10 ? 'Cycle 1' : 'Cycle 2')
-      await play(wave, true)
+      await play(wave, 'endless')
       if (i === 10) {
         assert.ok(await page.locator('#achievement').isVisible())
         assert.match(await value('achievement'), /Second shift/)
@@ -303,10 +313,22 @@ try {
     const records = page.locator('#records-dialog')
     const row = level => records.locator('tr').filter({ hasText: level }).locator('td')
       .evaluateAll(cells => cells.map(cell => Number(cell.textContent.replaceAll(',', ''))))
-    assert.deepEqual(await row(/normal/i), [Number(best), endless.at(-1).score])
-    assert.deepEqual(await row(/hard/i), [0, hard])
+    assert.deepEqual(await row(/normal/i), [Number(best), endless.at(-1).score, 0])
+    assert.deepEqual(await row(/hard/i), [0, hard, 0])
     assert.equal(await records.locator('li.earned').filter({ hasText: 'Second shift' }).count(), 1)
     assert.equal(await records.locator('dl div').filter({ hasText: /wave/i }).locator('dd').textContent(), '11')
+    await page.keyboard.press('Escape')
+    const scores = await dive(undertow, { page, setup, play, tapOrClick, click, advance, value, hasTouch, checkServe })
+    await setup('normal', 3, Number(best), 'campaign')
+    await setup('normal', 3, undertow.at(-1).score, 'undertow')
+    assert.ok((await page.reload()).fromServiceWorker())
+    assert.equal(await value('settings'), 'campaign · normal')
+    assert.equal(await value('best'), best)
+    await tapOrClick(page.locator('#records'))
+    assert.deepEqual(await row(/easy/i), [0, 0, scores.easy])
+    assert.deepEqual(await row(/normal/i), [Number(best), endless.at(-1).score, undertow.at(-1).score])
+    assert.deepEqual(await row(/hard/i), [0, hard, scores.hard])
+    assert.equal(await records.locator('dl div').filter({ hasText: /campaign wins/i }).locator('dd').textContent(), '2')
     // Replay alternate catches only after verifying the original scores and records.
     for (const run of [stages, endless]) {
       await page.reload()
@@ -314,7 +336,7 @@ try {
       await click('effects')
       if (run === endless) await setup('normal', 3, endless.at(-1).score)
       for (const entry of run) {
-        await play(entry, run === endless, true)
+        await play(entry, run === endless ? 'endless' : 'campaign', true)
         if (entry.stage === 10) break
         await page.keyboard.press(String(entry.index + 1))
       }

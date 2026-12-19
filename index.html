@@ -76,7 +76,7 @@
           <p id="signal"><span role="status"></span> <span id="impact"></span></p>
         </div>
         <div id="run-tools">
-          <button id="setup" aria-haspopup="dialog" aria-keyshortcuts="M">Run setup</button>
+          <button id="setup" aria-haspopup="dialog" aria-keyshortcuts="M">Run setup<span id="dive-hint">Play Undertow</span></button>
           <button id="records" aria-haspopup="dialog" aria-keyshortcuts="R">Records</button>
         </div>
         <div id="controls">
@@ -100,6 +100,7 @@
           <legend>Mode</legend>
           <label><input type="radio" name="mode" value="campaign">Campaign</label>
           <label><input type="radio" name="mode" value="endless">Endless</label>
+          <label><input type="radio" name="mode" value="undertow">Undertow</label>
         </fieldset>
         <p id="mode-info" aria-live="polite"></p>
         <fieldset>
@@ -122,16 +123,19 @@
       <form method="dialog"><button aria-label="Close instructions" autofocus><svg><use href="/icons/controls.svg#close"/></svg></button></form>
       <h2 id="manual">How to play</h2>
       <p><b>Space or Enter</b> launches, pauses or resumes from the field. Escape pauses. Use Tab and Enter for controls. Restart a run from pause.</p>
-      <p><b>Run setup (M)</b> sets mode and difficulty before launch. Campaign ends after ten chambers. Endless repeats them until defeat. Each extra cycle adds 5% of base speed and 1 core HP, up to 25% and 5 HP. Keep your score and remaining lives up to your starting count, then pick one new upgrade to replace the old set.</p>
+      <p><b>Run setup (M)</b> sets mode and difficulty before launch. Campaign and Undertow each have ten chambers and nine upgrade picks. Endless repeats the original Campaign until defeat. Each extra cycle adds 5% of base speed and 1 core HP, up to 25% and 5 HP. Keep your score and remaining lives up to your starting count, then pick one new upgrade to replace the old set.</p>
       <p><b>Records (R)</b> shows personal stats, achievements and a separate Best for each mode and difficulty. Close it and press Resume to continue a paused run.</p>
       <p><b>Choose paddle</b> or press P before the first launch. Tab to a paddle and press Enter, or tap it. Retry or restart to switch.</p>
       <p><b>Steer</b> with ← / → or A / D. Click or drag to aim before launch. During play, move the mouse or drag horizontally. Drag below the paddle to keep it visible. Catch near the center for an assisted shot toward a brick or exposed core. Bank off the ends for a sharper angle.</p>
       <p><b>Brick quota</b> shows bricks destroyed out of the number needed. Reach the quota and the remaining bricks disappear. Hit the exposed core until it breaks. Chain hits for a higher score.</p>
       <p><b>Keep one ball in play.</b> A miss costs a life only when the last ball falls. Rotating tips deflect shots. Gates cycle open and closed, bouncing shots while closed.</p>
+      <p><b>Undertow.</b> Jets bend the ball in the direction of their arrows. Moving pistons knock it away on contact. Watch the rebound before you move.</p>
       <p><b>Boss lasers</b> fire when the countdown ends. Use the arrow keys or drag to clear every red stripe with the entire center hub (24 px). The paddle ends are safe. Touching a stripe at ignition costs one life, even with Net.</p>
       <p><b>Stage 5 · The Warden.</b> Lock aims at your hub. Expose the core for Phase II. Echo fires twice, aiming again after the first shot. Watch the second countdown and dodge again.</p>
       <p><b>Stage 10 · Overlord.</b> Fork fires down two lanes at once. In Phase II, Grid fires down three. Steer into a clear gap. Both bosses repeat each Endless cycle. Opening the core never changes a warning already underway.</p>
-      <p><b>Catch drops</b> for a wider paddle, slower shots or extra balls. After each chamber, tap an upgrade or press 1, 2 or 3. Upgrades last through the current cycle.</p>
+      <p><b>Undertow 5 · Siren.</b> Duet marks mirrored lanes. Expose the core for Canon, which takes fresh aim after the first volley. Dodge both times.</p>
+      <p><b>Undertow 10 · Leviathan.</b> Ribs alternates banks of stripes. In Phase II, Maw fires twice and shifts the gaps between shots. Check the new stripes before each shot.</p>
+      <p><b>Catch drops</b> for a wider paddle, slower shots or extra balls. Between chambers, tap an upgrade or press 1, 2 or 3. Upgrades last through the current cycle.</p>
       <p><b>Unlocked paddles</b> add two drops. Net saves one missed ball, holds one charge and cannot stop lasers. Pierce destroys bricks without bouncing for 6 seconds. Catch it again to reset the timer. Cores, walls and hardware still deflect shots. Both powers expire on life loss or chamber clear.</p>
       <p>Records and paddle selection stay in this browser when storage is available. Retry and restart keep your settings. Reload starts a new Normal Campaign.</p>
       <nav><a href="https://github.com/Kodade/rebound-reactor">Source</a>

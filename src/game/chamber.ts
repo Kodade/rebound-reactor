@@ -1,3 +1,5 @@
+import { applyJets } from './tide.ts'
+import { undertowWarning } from './undertow-boss.ts'
 import { hardware, obstacleHit, deflect } from './hardware.ts'
 import { sweep } from './geometry.ts'
 import { coreOffset, machine, travelX } from './machines.ts'
@@ -29,11 +31,11 @@ export function chamber(stage = 1, rig: Rig = 'stock', mode: Mode = 'campaign', 
 function createWave(wave: number, rig: Rig, mode: Mode, difficulty: Difficulty): Game {
   const stage = (wave - 1) % finalStage + 1
   const game: Game = {
-    ...machine(stage, rig), rig, started: false, net: false, pierce: 0,
+    ...machine(stage, rig, mode), rig, started: false, net: false, pierce: 0,
     mode, difficulty, wave, stage, phase: 'ready', paused: false, left: false, right: false,
     lives: startingLives[difficulty], score: 0, combo: 0, ticks: 0, wide: 0, slow: 0, missTicks: 0,
     paddle: { x: width / 2, y: 596, w: rigs[rig].width, h: 18 },
-    balls: [], pickups: [], laser: null, nextAttack: 360, upgrades: [], choices: [],
+    balls: [], pickups: [], laser: null, nextAttack: 360, outerBank: false, upgrades: [], choices: [],
   }
   if (mode === 'endless') {
     game.required++
@@ -108,7 +110,7 @@ function clearPowers(g: Game) {
 
 function complete(g: Game) {
   clearPowers(g)
-  g.phase = g.mode === 'campaign' && g.stage === finalStage ? 'won' : 'upgrade'
+  g.phase = g.mode !== 'endless' && g.stage === finalStage ? 'won' : 'upgrade'
   g.left = g.right = false
   g.laser = null
   if (g.phase === 'won') return
@@ -278,6 +280,11 @@ function collect(g: Game, cues: Cue[]) {
 }
 
 function warn(g: Game, cues: Cue[], followup = false) {
+  if (g.mode === 'undertow') {
+    g.laser = undertowWarning(g, followup)
+    cues.push({ ...cue(g, 'warning', g.paddle), pattern: g.laser.pattern })
+    return
+  }
   const warden = g.stage === 5
   const exposed = g.core.exposed
   const pattern = warden ? (exposed ? 'echo' : 'lock') : (exposed ? 'grid' : 'fork')
@@ -312,7 +319,7 @@ function attack(g: Game, cues: Cue[]) {
   if (beam) {
     if (--beam.active) return false
     g.laser = null
-    if (beam.pattern === 'echo' && !beam.followup) {
+    if (!beam.followup && (beam.pattern === 'echo' || beam.pattern === 'canon' || beam.pattern === 'maw')) {
       warn(g, cues, true)
       return false
     }
@@ -342,8 +349,11 @@ export function tick(g: Game): Cue[] {
   g.ticks++
   // Exposure takes effect next tick for every ball, independent of launch order.
   const coreLive = g.core.exposed
-  const prev = hardware(g.stage, g.ticks - 1), next = hardware(g.stage, g.ticks)
-  for (const b of g.balls) move(g, b, cues, coreLive, prev, next)
+  const prev = hardware(g.stage, g.ticks - 1, g.mode), next = hardware(g.stage, g.ticks, g.mode)
+  for (const b of g.balls) {
+    if (g.mode === 'undertow') applyJets(b, next.jets)
+    move(g, b, cues, coreLive, prev, next)
+  }
   for (const box of [...g.bricks, g.core]) box.x += travelX(g, box.y)
   if (g.phase !== 'playing') return cues
   g.balls = g.balls.filter(b => b.y < height + ballRadius)
