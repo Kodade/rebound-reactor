@@ -1,8 +1,12 @@
 import type { Cue, PickupKind } from '../game/model.ts'
 import { cyan, glow, heat, line, rect, turn, type Context } from './metal.ts'
 
+const colors: Record<PickupKind, string> = {
+  wide: cyan, split: '#ffcd49', slow: '#d8a4ff', net: '#9df858', pierce: '#ff8242',
+}
+
 export function pickupColor(kind: PickupKind) {
-  return kind === 'wide' ? cyan : kind === 'split' ? '#ffcd49' : '#d8a4ff'
+  return colors[kind]
 }
 
 type Impact = Cue & { age: number, life: number, color: string }

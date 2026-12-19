@@ -2,8 +2,8 @@ import { hardware, obstacleHit, deflect } from './hardware.ts'
 import { sweep } from './geometry.ts'
 import { coreOffset, machine, travelX } from './machines.ts'
 import {
-  ballRadius, finalStage, height, pickupRadius, step, upgrades, width,
-  type Ball, type Brick, type Cue, type Game, type Point, type Upgrade,
+  ballRadius, finalStage, height, pickupRadius, rigs, step, upgrades, width,
+  type Ball, type Brick, type Cue, type Game, type Point, type Rig, type Upgrade,
 } from './model.ts'
 export * from './model.ts'
 
@@ -12,15 +12,16 @@ const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(ma
 const contactY = (g: Game) => g.paddle.y - g.paddle.h / 2 - ballRadius
 
 function launch(g: Game, direction: number): Ball {
-  const speed = (410 + 17 * (g.stage - 1)) * .9 ** level(g, 'coolant')
+  const speed = (410 + 17 * (g.stage - 1)) * .9 ** level(g, 'coolant') * rigs[g.rig].speed
   return { x: g.paddle.x, y: contactY(g), vx: direction * speed * .24, vy: -speed * Math.sqrt(1 - .24 ** 2) }
 }
 
-export function chamber(stage = 1): Game {
+export function chamber(stage = 1, rig: Rig = 'stock'): Game {
   const game: Game = {
-    ...machine(stage), stage, phase: 'ready', paused: false, left: false, right: false,
+    ...machine(stage, rig), rig, started: false, net: false, pierce: 0,
+    stage, phase: 'ready', paused: false, left: false, right: false,
     lives: 3, score: 0, combo: 0, ticks: 0, wide: 0, slow: 0, missTicks: 0,
-    paddle: { x: width / 2, y: 596, w: 144, h: 18 },
+    paddle: { x: width / 2, y: 596, w: rigs[rig].width, h: 18 },
     balls: [], pickups: [], laser: null, upgrades: [], choices: [],
   }
   game.balls = [launch(game, 1)]
@@ -35,7 +36,7 @@ export function aim(g: Game, x: number) {
 }
 
 function resize(g: Game) {
-  g.paddle.w = 144 + 24 * level(g, 'rail') + (g.wide ? 64 : 0)
+  g.paddle.w = rigs[g.rig].width + 24 * level(g, 'rail') + (g.wide ? 64 : 0)
   aim(g, g.paddle.x)
 }
 
@@ -44,14 +45,15 @@ export function pause(g: Game) {
   g.left = g.right = false
 }
 
-export function restart(g: Game) {
-  Object.assign(g, chamber())
+export function restart(g: Game, rig = g.rig) {
+  Object.assign(g, chamber(1, rig))
 }
 
 export function action(g: Game) {
   if (g.paused) g.paused = false
   else if (g.phase === 'playing') pause(g)
   else if (g.phase === 'ready') {
+    g.started = true
     g.phase = 'playing'
     g.missTicks = 0
     if (level(g, 'twin')) g.balls.push(launch(g, -1))
@@ -61,14 +63,23 @@ export function action(g: Game) {
 export function chooseUpgrade(g: Game, index: number) {
   const key = g.choices[index]
   if (g.phase !== 'upgrade' || !Number.isInteger(index) || !key) return
-  Object.assign(g, chamber(g.stage + 1), {
+  Object.assign(g, chamber(g.stage + 1, g.rig), {
+    started: true,
     lives: g.lives + Number(key === 'repair'), score: g.score, upgrades: [...g.upgrades, key],
   })
   resize(g)
   g.balls = [launch(g, 1)]
 }
 
+function clearPowers(g: Game) {
+  g.net = false
+  g.pierce = g.wide = g.slow = 0
+  g.pickups = []
+  resize(g)
+}
+
 function complete(g: Game) {
+  clearPowers(g)
   g.phase = g.stage === finalStage ? 'won' : 'upgrade'
   g.left = g.right = false
   g.laser = null
@@ -104,7 +115,7 @@ function damage(g: Game, brick: Brick, amount: number, cues: Cue[]) {
 }
 
 function strike(g: Game, brick: Brick | null, cues: Cue[]) {
-  const power = 1 + level(g, 'drill')
+  const power = 1 + level(g, 'drill') + Number(g.rig === 'forge')
   if (!brick) {
     g.core.hp = Math.max(0, g.core.hp - power)
     g.score += 200 * ++g.combo
@@ -112,7 +123,7 @@ function strike(g: Game, brick: Brick | null, cues: Cue[]) {
     if (!g.core.hp) complete(g)
     return
   }
-  damage(g, brick, power, cues)
+  damage(g, brick, g.pierce ? brick.hp : power, cues)
   g.bricks = g.bricks.filter(b => b.hp > 0)
   if (!g.remaining) {
     g.bricks = []
@@ -154,7 +165,9 @@ function move(g: Game, b: Ball, cues: Cue[], coreLive: boolean, prev: ReturnType
     const paddle = dy > 0 ? (contactY(g) - b.y) / dy : Infinity
     const caught = paddle >= 0 && paddle <= 1 &&
       Math.abs(b.x + dx * paddle - g.paddle.x) <= g.paddle.w / 2 + ballRadius
-    let t = Math.min(1, wall, ceiling, caught ? paddle : Infinity)
+    // A charge caught during a miss can still rescue a partially visible ball.
+    const net = g.net && dy > 0 ? Math.max(0, (height - ballRadius - b.y) / dy) : Infinity
+    let t = Math.min(1, wall, ceiling, net, caught ? paddle : Infinity)
     let hit: Brick | null | undefined
     let sideSpeed: number | undefined
     for (const box of coreLive ? [g.core] : g.bricks) {
@@ -175,6 +188,10 @@ function move(g: Game, b: Ball, cues: Cue[], coreLive: boolean, prev: ReturnType
       deflect(b, obstacle, travel)
       cues.push({ ...cue(g, 'return', b), hardware: true })
     } else if (hit !== undefined) {
+      if (hit && g.pierce) {
+        strike(g, hit, cues)
+        continue
+      }
       if (sideSpeed === undefined) b.vy *= -1
       else {
         // Separate even when a moving face overtakes a slow ball.
@@ -189,6 +206,12 @@ function move(g: Game, b: Ball, cues: Cue[], coreLive: boolean, prev: ReturnType
       if (caught && t === paddle) {
         rebound(g, b)
         cues.push(cue(g, 'return', b))
+      }
+      if (t === net) {
+        g.net = false
+        b.y = height - ballRadius
+        b.vy *= -1
+        cues.push({ ...cue(g, 'return', b), pickup: 'net' })
       }
       if (t === wall) b.vx = Math.abs(b.vx) * (dx > 0 ? -1 : 1)
       if (t === ceiling) b.vy *= -1
@@ -208,6 +231,8 @@ function collect(g: Game, cues: Cue[]) {
       g.wide = 1200
       resize(g)
     }
+    if (drop.kind === 'net') g.net = true
+    if (drop.kind === 'pierce') g.pierce = 720
     if (drop.kind === 'slow') g.slow = 840
     if (drop.kind === 'split' && g.balls.length < 4) {
       const b = g.balls[0]
@@ -241,14 +266,13 @@ function attack(g: Game, cues: Cue[]) {
 
 function miss(g: Game, cues: Cue[]) {
   cues.push(cue(g, 'miss', g.paddle))
+  clearPowers(g)
   g.phase = --g.lives ? 'ready' : 'lost'
-  g.combo = g.wide = g.slow = 0
+  g.combo = 0
   g.missTicks = 120
   g.left = g.right = false
   g.laser = null
-  g.pickups = []
   g.balls = g.lives ? [launch(g, 1)] : []
-  resize(g)
 }
 
 export function tick(g: Game): Cue[] {
@@ -271,6 +295,7 @@ export function tick(g: Game): Cue[] {
   }
   if (g.wide && --g.wide === 0) resize(g)
   if (g.slow) g.slow--
+  if (g.pierce) g.pierce--
   collect(g, cues)
   return cues
 }

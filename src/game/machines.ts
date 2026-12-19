@@ -1,4 +1,4 @@
-import type { Brick, Game, PickupKind } from './model.ts'
+import type { Brick, Game, PickupKind, Rig } from './model.ts'
 
 // Eleven columns on a 64 px pitch. Empty channels let shots bank behind armor.
 const machines = [
@@ -90,7 +90,7 @@ const materials = {
   g: ['glass', 1], s: ['steel', 2], a: ['armor', 3], x: ['explosive', 1],
 } as const
 
-export function machine(stage: number) {
+export function machine(stage: number, rig: Rig = 'stock') {
   const [name, rows] = machines[stage - 1]
   const bricks: Brick[] = []
   rows.forEach((row, r) => [...row].forEach((cell, c) => {
@@ -99,8 +99,9 @@ export function machine(stage: number) {
     bricks.push({ x: 80 + c * 64, y: 152 + r * 39, w: 59, h: 33, kind, hp, maxHp: hp })
   }))
   const drops: PickupKind[] = ['wide', 'slow', 'split']
+  if (rig !== 'stock') drops.unshift('net', 'pierce')
   for (let i = bricks.length - 2, n = stage - 1; i >= 0; i -= 5) {
-    bricks[i].drop = drops[n++ % 3]
+    bricks[i].drop = drops[n++ % drops.length]
   }
   const boss = stage % 5 === 0
   const hp = stage === 10 ? 8 : stage === 5 ? 5 : stage >= 8 ? 4 : stage >= 4 ? 2 : 1

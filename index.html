@@ -39,9 +39,12 @@
           <div>Wide <b id="wide"></b></div>
           <div>Slow <b id="slow"></b></div>
           <div>Split <b id="split"></b></div>
+          <div hidden><span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 3h14l-3 10H4ZM5 3l6 10M11 3L5 13"/></svg>Net</span><b id="net"></b></div>
+          <div hidden><span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8l5-6 5 6M8 2v13M1 11h5m4 0h5"/></svg>Pierce</span><b id="pierce"></b></div>
         </div>
         <div class="glass kit">
-          <small>Run upgrades</small>
+          <button id="paddle" aria-haspopup="dialog" aria-keyshortcuts="P">Choose paddle</button>
+          <small>Run equipment</small>
           <div id="loadout"></div>
         </div>
       </aside>
@@ -51,6 +54,7 @@
         <div id="track">◀ &nbsp; Drag to steer &nbsp; ▶</div>
         <div id="overlay" hidden>
           <h2></h2>
+          <p id="earned" aria-live="polite" hidden></p>
           <div id="choices" hidden>
             <p>Choose one for this run</p>
             <button></button><button></button><button></button>
@@ -82,16 +86,25 @@
         </div>
       </aside>
     </main>
-    <dialog aria-labelledby="manual">
+    <dialog id="picker" aria-labelledby="picker-title">
+      <form method="dialog"><button aria-label="Close paddle selection"><svg><use href="/icons/controls.svg#close"/></svg></button></form>
+      <h2 id="picker-title">Choose paddle</h2>
+      <p>Locks in at first launch.</p>
+      <div id="rigs"></div>
+      <p>All three unlockable paddles add <b>Net</b> and <b>Pierce</b> drops.</p>
+    </dialog>
+    <dialog id="help-dialog" aria-labelledby="manual">
       <form method="dialog"><button aria-label="Close instructions" autofocus><svg><use href="/icons/controls.svg#close"/></svg></button></form>
       <h2 id="manual">How to play</h2>
       <p><b>Space or Enter</b> launches, pauses or resumes from the field. Escape pauses. Use Tab and Enter for controls. Restart a run from pause.</p>
+      <p><b>Choose paddle</b> or press P before the first launch. Tab to a paddle and press Enter, or tap it. Retry or restart to switch.</p>
       <p><b>Steer</b> with ← / → or A / D. Click or drag to aim before launch. During play, move the mouse or drag horizontally. Drag below the paddle to keep it visible. Catch near the center for an assisted shot toward a brick or exposed core. Bank off the ends for a sharper angle.</p>
       <p><b>Brick quota</b> shows bricks destroyed out of the number needed. Reach the quota and the remaining bricks disappear. Hit the exposed core until it breaks. Chain hits for a higher score.</p>
       <p><b>Keep one ball in play.</b> A miss costs a life only when the last ball falls. Rotating tips deflect shots. Gates cycle open and closed, bouncing shots while closed.</p>
       <p><b>Boss lasers</b> target the paddle hub. Move the hub out of the warning lane before the laser fires.</p>
       <p><b>Catch drops</b> for a wider paddle, slower shots or extra balls. After each chamber, tap an upgrade or press 1, 2 or 3. Upgrades last for this run.</p>
-      <p>Best stays in this browser when storage is available. Reloading resets the run and settings.</p>
+      <p><b>Unlocked paddles</b> add two drops. Net saves one missed ball, holds one charge and cannot stop lasers. Pierce destroys bricks without bouncing for 6 seconds. Catch it again to reset the timer. Cores, walls and hardware still deflect shots. Both powers expire on life loss or chamber clear.</p>
+      <p>Best, unlocked paddles and your selection stay in this browser when storage is available. Reloading resets the run and settings.</p>
       <nav><a href="https://github.com/Kodade/rebound-reactor">Source</a>
         <a href="https://github.com/Kodade/rebound-reactor/blob/main/CREDITS.md">Credits</a>
         <a href="https://github.com/Kodade/rebound-reactor/blob/main/LICENSE">MIT license</a></nav>

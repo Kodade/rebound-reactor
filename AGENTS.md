@@ -1,6 +1,6 @@
 # Rebound Reactor
 
-Demolish ten reactor chambers with a horizontal paddle, falling power-ups and run upgrades. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M5 issue #13](https://github.com/Kodade/rebound-reactor/issues/13) and current source.
+Demolish ten reactor chambers with a horizontal paddle, falling power-ups and run upgrades. Start with [the handoff](docs/HANDOFF.md) and verify the [milestone plan](docs/PLAN.md) against [M6 issue #16](https://github.com/Kodade/rebound-reactor/issues/16) and current source.
 
 ## Local workflow
 

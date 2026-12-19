@@ -1,5 +1,7 @@
 import { localBest } from './best.ts'
-import { action, aim, chamber, chooseUpgrade, pause, restart, tick } from './game/chamber.ts'
+import { localEquipment } from './equipment.ts'
+import { showPaddles, unlocked } from './ui/picker.ts'
+import { rigs, action, aim, chamber, chooseUpgrade, pause, restart, tick } from './game/chamber.ts'
 import { finalStage, step, upgrades, width } from './game/model.ts'
 import { renderer } from './render.ts'
 import { enableAudio, tone } from './ui/audio.ts'
@@ -8,7 +10,8 @@ const element = (id: string) => document.getElementById(id)!
 const canvas = document.querySelector('canvas')!
 const field = element('field')
 const view = renderer(canvas)
-const game = chamber()
+const equipment = localEquipment(() => window.localStorage)
+const game = chamber(1, equipment.read().selected)
 const best = localBest(() => window.localStorage)
 const button = element('action')
 const reset = element('restart')
@@ -19,7 +22,9 @@ const fill = document.querySelector<HTMLElement>('.gauge div')!
 const overlay = element('overlay')
 const choices = element('choices')
 const options = Array.from(choices.querySelectorAll('button'))
-const manual = document.querySelector('dialog')!
+const manual = element('help-dialog') as HTMLDialogElement
+const picker = element('picker') as HTMLDialogElement
+const paddle = element('paddle')
 let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 let pointer: number | undefined
 let displayedScore = -1
@@ -59,9 +64,10 @@ function instruments() {
     }))
   }
   write(element('combo'), '×' + combo)
-  for (const key of ['wide','slow'] as const) {
+  for (const key of ['wide','slow','pierce'] as const) {
     write(element(key), game[key] ? Math.ceil(game[key] * step) + 's' : '—')
   }
+  write(element('net'), game.net ? '×1' : '—')
   write(element('split'), game.balls.length > 1 ? '×' + game.balls.length : '—')
   const progress = core.exposed ? core.hp : required - remaining
   const total = core.exposed ? core.maxHp : required
@@ -97,7 +103,20 @@ function transition(focus = true) {
     const count = game.upgrades.filter(k => k === key).length
     return upgrades[key].label + (count > 1 ? ' ×' + count : '')
   })
-  write(element('loadout'), kit.join(' · ') || 'Stock paddle')
+  paddle.hidden = game.started
+  const rig = rigs[game.rig].label
+  write(element('loadout'), kit.length ? [rig, ...kit].join(' · ') : rig + ' paddle')
+  for (const key of ['net', 'pierce']) element(key).parentElement!.hidden = game.rig === 'stock'
+  const earned = element('earned')
+  earned.hidden = true
+  if (selecting || phase === 'won') {
+    const before = equipment.read().cleared
+    const names = unlocked(before, equipment.clear(stage).cleared)
+    if (names) {
+      earned.hidden = false
+      write(earned, names + ' unlocked · Equip next run')
+    }
+  }
   overlay.hidden = !paused && !ended && !selecting
   write(overlay.querySelector('h2')!, paused ? 'Paused' : selecting ? 'Chamber clear' : phase === 'won' ? 'Plant demolished' : 'Game over')
   reset.hidden = !paused
@@ -119,12 +138,22 @@ function transition(focus = true) {
 }
 
 function activate() {
-  if (manual.open || game.phase === 'upgrade') return
+  if (manual.open || picker.open || game.phase === 'upgrade') return
   enableAudio()
   action(game)
   transition()
 }
 button.onclick = activate
+paddle.onclick = () => {
+  if (!steerable() || game.started) return
+  release()
+  showPaddles(picker, game.rig, equipment.read().cleared, key => {
+    const x = game.paddle.x
+    restart(game, equipment.select(key).selected)
+    aim(game, x)
+    transition()
+  })
+}
 reset.onclick = () => {
   restart(game)
   transition()
@@ -173,13 +202,14 @@ window.addEventListener('blur', suspend)
 document.addEventListener('visibilitychange', () => { if (document.hidden) suspend() })
 
 function steerable() {
-  return !manual.open && !game.paused && (game.phase === 'playing' || game.phase === 'ready')
+  return !manual.open && !picker.open && !game.paused && (game.phase === 'playing' || game.phase === 'ready')
 }
 
 function key(event: KeyboardEvent) {
   const down = event.type === 'keydown'
   const code = event.code
-  if (manual.open || (down && (event.altKey || event.ctrlKey || event.metaKey))) return
+  if (manual.open || picker.open || (down && (event.altKey || event.ctrlKey || event.metaKey))) return
+  if (code === 'KeyP' && down && !event.repeat && !game.started) paddle.click()
   if (code === 'Escape' && down) suspend()
   if (['Space','Enter','NumpadEnter'].includes(code)) {
     if (down && event.repeat) event.preventDefault()

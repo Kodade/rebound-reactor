@@ -17,11 +17,37 @@ function drop(c: Context, { x, y, kind }: Pickup) {
   } else if (kind === 'split') {
     disc(c, dark, x, y - 6, 4.5)
     for (const s of [-1, 1]) disc(c, dark, x + 6 * s, y + 5, 4.5)
+  } else if (kind === 'net') {
+    line(c, dark, 3, x - 11, y - 7, x + 11, y - 7)
+    for (const s of [-1, 1]) {
+      line(c, dark, 3, x + 10 * s, y - 7, x + 6 * s, y + 9, x, y + 9)
+      line(c, dark, 3, x + 5 * s, y - 7, x - 5 * s, y + 9)
+    }
+  } else if (kind === 'pierce') {
+    line(c, dark, 4, x - 8, y, x, y - 9, x + 8, y)
+    rect(c, dark, x - 2, y - 8, 4, 19)
+    for (const dx of [-11, 5]) rect(c, dark, x + dx, y + 4, 6, 5)
   } else {
     disc(c, dark, x, y, 10)
     disc(c, color, x, y, 7)
     line(c, dark, 3, x, y - 6, x, y, x + 5, y + 2)
   }
+}
+
+function safetyNet(c: Context) {
+  const color = pickupColor('net')
+  const y = height - 14
+  rect(c, '#092719', 0, y, width, 14)
+  rect(c, color, 0, y, width, 3)
+  c.beginPath()
+  for (let x = 0; x < width; x += 20) {
+    c.moveTo(x, y + 2)
+    c.lineTo(x + 10, height - 1)
+    c.lineTo(x + 20, y + 2)
+  }
+  c.strokeStyle = color
+  c.lineWidth = 2
+  c.stroke()
 }
 
 function beam(c: Context, { x, w, warning }: Laser) {
@@ -128,18 +154,26 @@ export function renderer(canvas: HTMLCanvasElement) {
     drawHardware(c, game.stage, game.ticks)
     effects.draw(c)
     c.restore()
+    if (game.net) safetyNet(c)
     if (game.laser) beam(c, game.laser)
     for (const p of game.pickups) drop(c, p)
-    rail(c, game.paddle, game.wide > 0)
+    rail(c, game.paddle, game.wide > 0, game.rig)
+    const piercing = game.pierce > 0
+    const fire = pickupColor('pierce')
     for (const ball of game.balls) {
       const trail = trails.get(ball)
       if (trail) for (let i = 0; i < trail.length; i++) {
         const t = (i + 1) / trail.length
         c.globalAlpha = t * .85
-        disc(c, heat, trail[i].x, trail[i].y, t * ballRadius * .85)
+        disc(c, piercing ? fire : heat, trail[i].x, trail[i].y, t * ballRadius * (piercing ? 1.45 : .85))
       }
       c.globalAlpha = 1
-      glow(c, '#ffae46ae', ball.x, ball.y, 27)
+      // The energized rim remains visible when reduced effects suppress trails.
+      if (piercing) {
+        glow(c, fire + 'df', ball.x, ball.y, 35)
+        disc(c, dark, ball.x, ball.y, ballRadius + 8)
+        disc(c, fire, ball.x, ball.y, ballRadius + 6)
+      } else glow(c, '#ffae46ae', ball.x, ball.y, 27)
       disc(c, dark, ball.x, ball.y, ballRadius + 2)
       disc(c, '#ffffff', ball.x, ball.y, ballRadius)
     }
