@@ -6,7 +6,7 @@ Break through ten industrial chambers, dodge boss lasers and build a better padd
 
 **Single-player** · TypeScript · Vite · Canvas 2D · [MIT](LICENSE)
 
-[Play the latest release, v0.2.0](#play-the-release-build), for [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10). [Run main locally](#run-locally) for [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13). The ten chambers have new industrial backdrops, animated reactors and distinct impact effects. The rules and controls are unchanged.
+**Latest release** is [v0.3.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0), with [M5 visual polish](https://github.com/Kodade/rebound-reactor/issues/13). [Play the release build](#play-the-release-build) or [run it locally](#run-locally). The ten chambers have new industrial backdrops, animated reactors and distinct impact effects. The rules and controls are unchanged from [v0.2.0](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0), which introduced [M4 reactor demolition](https://github.com/Kodade/rebound-reactor/issues/10).
 
 The [v0.1.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.1.0) contains the earlier circular game. Its [playtest guide](https://github.com/Kodade/rebound-reactor/blob/v0.1.0/docs/PLAYTEST.md) covers that version.
 
@@ -55,11 +55,11 @@ Retry after a win or loss starts a fresh run with the stock paddle. Reloading al
 
 ## Play the release build
 
-Download `rebound-reactor-v0.2.0-web.zip` from the [v0.2.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.2.0). With Python 3 installed, run these commands from your download folder.
+Download `rebound-reactor-v0.3.0-web.zip` from the [v0.3.0 GitHub release](https://github.com/Kodade/rebound-reactor/releases/tag/v0.3.0). With Python 3 installed, run these commands from your download folder.
 
 ```sh
-unzip rebound-reactor-v0.2.0-web.zip
-cd rebound-reactor-v0.2.0
+unzip rebound-reactor-v0.3.0-web.zip
+cd rebound-reactor-v0.3.0
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
