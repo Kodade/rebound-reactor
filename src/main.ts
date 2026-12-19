@@ -193,9 +193,16 @@ function activate() {
   transition()
 }
 button.onclick = activate
+
+// Let the browser restore focus synchronously. A queued close event can steal newer focus.
+function prepareDialog() {
+  const control = game.phase === 'upgrade' ? options[0] : button
+  control.focus({ preventScroll: true })
+}
 setup.onclick = () => {
   if (!steerable() || game.started) return
   release()
+  prepareDialog()
   showSetup(setupDialog, game.mode, game.difficulty, (mode, difficulty) => {
     const x = game.paddle.x
     records.flush()
@@ -221,12 +228,14 @@ function refreshRecords() {
 
 element('records').onclick = () => {
   suspend()
+  prepareDialog()
   refreshRecords()
   showRecords(recordsDialog, records.read())
 }
 paddle.onclick = () => {
   if (!steerable() || game.started) return
   release()
+  prepareDialog()
   showPaddles(picker, game.rig, equipment.read().cleared, key => {
     const x = game.paddle.x
     records.flush()
@@ -275,13 +284,12 @@ function suspend() {
 }
 element('help').onclick = () => {
   suspend()
+  prepareDialog()
   manual.showModal()
 }
 manual.onclose = recordsDialog.onclose = setupDialog.onclose = picker.onclose = () => {
   if (modalOpen()) return
   previous = performance.now()
-  const control = game.phase === 'upgrade' ? options[0] : button
-  control.focus({ preventScroll: true })
 }
 window.addEventListener('pagehide', () => records.flush())
 window.addEventListener('blur', suspend)
