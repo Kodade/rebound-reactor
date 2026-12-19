@@ -96,7 +96,17 @@ try {
       assert.ok(await rig(name).isDisabled())
       assert.match(await rig(name).innerText(), goal)
     }
+    // Move focus in the same task as dismissal, before the queued close event.
+    await page.locator('#picker').evaluate(dialog => new Promise(resolve => {
+      dialog.addEventListener('close', () => resolve(), { once: true })
+      dialog.close()
+      document.querySelector('#sound').focus()
+    }))
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'sound')
+    await page.keyboard.press('p')
     await page.keyboard.press('Escape')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'action')
+
     await page.locator('#sound').press('Space')
     await page.locator('#effects').press('Enter')
     assert.equal(await value('action'), 'Launch')
